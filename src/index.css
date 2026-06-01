@@ -22,11 +22,7 @@
     --destructive: 25 40% 45%;
     --destructive-foreground: 0 0% 98%;
     --input: 40 10% 88%;
-    --radius: 1rem;
-    --rost-terracotta: 15 60% 50%;
-    --rost-olive: 80 30% 40%;
-    --rost-clay: 25 40% 45%;
-    --rost-beige: 40 20% 90%;
+    --radius: 1.25rem;
   }
   .dark {
     --background: 25 30% 10%;
@@ -57,11 +53,15 @@
   .btn-rost-olive {
     @apply bg-rost-olive text-rost-olive-foreground hover:brightness-110 transition-all active:scale-95;
   }
-  .btn-rost-clay {
-    @apply bg-rost-clay text-rost-clay-foreground hover:brightness-110 transition-all active:scale-95;
-  }
   .text-rost-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(15 60% 50%), hsl(25 40% 30%));
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-rost-terracotta to-rost-earth;
+  }
+}
+@layer utilities {
+  .shadow-soft {
+    box-shadow: 0 2px 15px -3px rgba(0, 0, 0, 0.05), 0 10px 20px -2px rgba(0, 0, 0, 0.03);
+  }
+  .shadow-button-glow {
+    box-shadow: 0 4px 14px 0 hsla(15, 60%, 50%, 0.2);
   }
 }

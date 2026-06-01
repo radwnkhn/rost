@@ -8,18 +8,20 @@ import { Button } from '@/components/ui/button';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
 import { toast } from 'sonner';
+import { usePlatePalateStore } from '@/lib/store';
 interface SavedRecipeCardProps {
   recipe: Recipe;
 }
 export function SavedRecipeCard({ recipe }: SavedRecipeCardProps) {
   const queryClient = useQueryClient();
+  const userId = usePlatePalateStore(s => s.userId);
   const unlikeMutation = useMutation({
     mutationFn: () => api(`/api/recipes/${recipe.id}/action`, {
       method: 'POST',
-      body: JSON.stringify({ userId: 'u1', action: 'unlike' })
+      body: JSON.stringify({ userId, action: 'unlike' })
     }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['saved-recipes'] });
+      queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
       toast.info("Removed from your collection");
     },
     onError: () => {
@@ -33,7 +35,7 @@ export function SavedRecipeCard({ recipe }: SavedRecipeCardProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       whileHover={{ y: -4 }}
-      className="group bg-card rounded-2xl overflow-hidden border border-border shadow-soft hover:shadow-card-hover transition-all"
+      className="group bg-card rounded-3xl overflow-hidden border border-border shadow-soft hover:shadow-card-hover transition-all"
     >
       <Link to={`/recipe/${recipe.id}`} className="block relative aspect-video overflow-hidden">
         <img
@@ -49,20 +51,20 @@ export function SavedRecipeCard({ recipe }: SavedRecipeCardProps) {
       </Link>
       <div className="p-5 space-y-4 bg-card">
         <div className="space-y-1">
-          <Badge variant="secondary" className="bg-rost-olive/10 text-rost-olive border-rost-olive/20 text-[10px] uppercase tracking-wider font-bold h-5 px-1.5">
+          <Badge variant="secondary" className="bg-rost-olive/10 text-rost-olive border-rost-olive/20 text-[10px] uppercase tracking-widest font-black h-5 px-2">
             {recipe.category}
           </Badge>
-          <h3 className="font-bold text-lg leading-tight line-clamp-1 group-hover:text-rost-terracotta transition-colors">
+          <h3 className="font-bold text-lg leading-tight line-clamp-1 group-hover:text-rost-terracotta transition-colors tracking-tight text-rost-earth">
             <Link to={`/recipe/${recipe.id}`}>{recipe.title}</Link>
           </h3>
         </div>
-        <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground font-black uppercase tracking-wider">
           <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-rost-terracotta" />
             <span>{recipe.cookingTime}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <ChefHat className="w-3.5 h-3.5 text-rost-terracotta" />
+            <ChefHat className="w-3.5 h-3.5 text-rost-olive" />
             <span className="capitalize">{recipe.difficulty}</span>
           </div>
         </div>
@@ -71,18 +73,22 @@ export function SavedRecipeCard({ recipe }: SavedRecipeCardProps) {
             asChild
             variant="secondary"
             size="sm"
-            className="flex-1 rounded-xl h-9 text-xs font-bold bg-rost-beige/50 hover:bg-rost-beige"
+            className="flex-1 rounded-2xl h-10 text-xs font-bold bg-rost-beige/30 hover:bg-rost-beige/60 text-rost-earth"
           >
-            <Link to={`/recipe/${recipe.id}`}>Open Recipe</Link>
+            <Link to={`/recipe/${recipe.id}`}>Open</Link>
           </Button>
           <Button
             variant="ghost"
             size="icon"
             disabled={unlikeMutation.isPending}
-            className="h-9 w-9 rounded-xl text-muted-foreground hover:text-rost-clay hover:bg-rost-clay/10"
+            className="h-10 w-10 rounded-2xl text-muted-foreground hover:text-rost-clay hover:bg-rost-clay/10 transition-colors"
             onClick={() => unlikeMutation.mutate()}
           >
-            {unlikeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            {unlikeMutation.isPending ? (
+              <Loader2 className="w-4 h-4 animate-spin text-rost-terracotta" />
+            ) : (
+              <Trash2 className="w-4 h-4" />
+            )}
           </Button>
         </div>
       </div>

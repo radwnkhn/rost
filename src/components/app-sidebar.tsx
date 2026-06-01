@@ -16,26 +16,28 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 export function AppSidebar(): JSX.Element {
   return (
-    <Sidebar className="border-r border-subtle-grey/30">
-      <SidebarHeader className="h-16 flex items-center px-6 border-b border-subtle-grey/30">
+    <Sidebar className="border-r border-border bg-background">
+      <SidebarHeader className="h-16 flex items-center px-6 border-b border-border">
         <div className="flex items-center gap-2">
-          <Filter className="w-5 h-5 text-primary-orange" />
-          <span className="font-display font-bold text-lg">Filters</span>
+          <div className="p-1.5 rounded-lg bg-rost-terracotta text-white">
+            <Filter className="w-4 h-4" />
+          </div>
+          <span className="font-display font-black text-lg tracking-tighter text-rost-earth">Discovery Filters</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
-        <ScrollArea className="h-full px-4">
-          <div className="space-y-8 py-6">
+        <ScrollArea className="h-full">
+          <div className="space-y-8 py-6 px-6">
             {/* Cuisine Filter */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-foreground font-semibold mb-4 flex items-center gap-2">
-                <Globe className="w-4 h-4" /> Cuisine
+              <SidebarGroupLabel className="text-rost-earth/60 font-black uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2">
+                <Globe className="w-3.5 h-3.5" /> Cuisine
               </SidebarGroupLabel>
-              <div className="space-y-3 px-2">
+              <div className="space-y-3">
                 {['Italian', 'Mexican', 'Asian', 'American', 'Mediterranean'].map((item) => (
-                  <div key={item} className="flex items-center space-x-3">
-                    <Checkbox id={`cuisine-${item}`} />
-                    <Label htmlFor={`cuisine-${item}`} className="text-sm font-medium leading-none cursor-pointer">
+                  <div key={item} className="flex items-center space-x-3 group cursor-pointer">
+                    <Checkbox id={`cuisine-${item}`} className="border-rost-terracotta/30 data-[state=checked]:bg-rost-terracotta data-[state=checked]:border-rost-terracotta" />
+                    <Label htmlFor={`cuisine-${item}`} className="text-sm font-bold text-rost-earth/80 cursor-pointer group-hover:text-rost-terracotta transition-colors">
                       {item}
                     </Label>
                   </div>
@@ -44,14 +46,14 @@ export function AppSidebar(): JSX.Element {
             </SidebarGroup>
             {/* Diet Filter */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-foreground font-semibold mb-4 flex items-center gap-2">
-                <Salad className="w-4 h-4" /> Dietary
+              <SidebarGroupLabel className="text-rost-earth/60 font-black uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2">
+                <Salad className="w-3.5 h-3.5" /> Dietary
               </SidebarGroupLabel>
-              <div className="space-y-3 px-2">
-                {['Vegetarian', 'Vegan', 'Gluten-Free', 'Keto', 'Paleo'].map((item) => (
-                  <div key={item} className="flex items-center space-x-3">
-                    <Checkbox id={`diet-${item}`} />
-                    <Label htmlFor={`diet-${item}`} className="text-sm font-medium leading-none cursor-pointer">
+              <div className="space-y-3">
+                {['Vegetarian', 'Vegan', 'Gluten-Free', 'Keto'].map((item) => (
+                  <div key={item} className="flex items-center space-x-3 group cursor-pointer">
+                    <Checkbox id={`diet-${item}`} className="border-rost-terracotta/30 data-[state=checked]:bg-rost-terracotta data-[state=checked]:border-rost-terracotta" />
+                    <Label htmlFor={`diet-${item}`} className="text-sm font-bold text-rost-earth/80 cursor-pointer group-hover:text-rost-terracotta transition-colors">
                       {item}
                     </Label>
                   </div>
@@ -60,26 +62,26 @@ export function AppSidebar(): JSX.Element {
             </SidebarGroup>
             {/* Time Filter */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-foreground font-semibold mb-4 flex items-center gap-2">
-                <Clock className="w-4 h-4" /> Cooking Time
+              <SidebarGroupLabel className="text-rost-earth/60 font-black uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5" /> Cooking Time
               </SidebarGroupLabel>
-              <div className="px-2 space-y-4">
-                <Slider defaultValue={[60]} max={120} step={5} className="py-4" />
-                <div className="flex justify-between text-2xs text-muted-foreground uppercase font-bold">
-                  <span>0m</span>
+              <div className="space-y-4">
+                <Slider defaultValue={[60]} max={120} step={5} className="py-2" />
+                <div className="flex justify-between text-[10px] text-muted-foreground uppercase font-black tracking-tighter">
+                  <span>Under 15m</span>
                   <span>120m+</span>
                 </div>
               </div>
             </SidebarGroup>
             {/* Difficulty Filter */}
             <SidebarGroup>
-              <SidebarGroupLabel className="text-foreground font-semibold mb-4 flex items-center gap-2">
-                <ChefHat className="w-4 h-4" /> Difficulty
+              <SidebarGroupLabel className="text-rost-earth/60 font-black uppercase tracking-widest text-[10px] mb-4 flex items-center gap-2">
+                <ChefHat className="w-3.5 h-3.5" /> Difficulty
               </SidebarGroupLabel>
               <SidebarMenu>
                 {['Easy', 'Medium', 'Hard'].map((level) => (
                   <SidebarMenuItem key={level}>
-                    <SidebarMenuButton className="hover:bg-accent">
+                    <SidebarMenuButton className="hover:bg-rost-beige/40 rounded-xl font-bold text-rost-earth">
                       <span>{level}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

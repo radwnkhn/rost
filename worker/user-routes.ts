@@ -3,19 +3,37 @@ import type { Env } from './core-utils';
 import { UserEntity, RecipeEntity, UserPreferenceEntity } from "./entities";
 import { ok, bad, notFound } from './core-utils';
 import { Recipe } from "@shared/types";
-export function userRoutes(app: Hono<{ Bindings: Env }>) {
+// Properly extending Env to include optional API keys
+interface RostEnv extends Env {
+  SPOONACULAR_API_KEY?: string;
+}
+export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   const SPOONACULAR_BASE = "https://api.spoonacular.com/recipes";
-  const fetchFromSpoonacular = async (env: Env, endpoint: string, params: Record<string, string> = {}) => {
-    const apiKey = env.SPOONACULAR_API_KEY || "";
-    if (!apiKey) return null;
-    const url = new URL(`${SPOONACULAR_BASE}/${endpoint}`);
-    url.searchParams.append("apiKey", apiKey);
-    Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, v));
-    const res = await fetch(url.toString());
-    if (!res.ok) return null;
-    return res.json();
+  const fetchFromSpoonacular = async (env: RostEnv, endpoint: string, params: Record<string, string> = {}) => {
+    const apiKey = env.SPOONACULAR_API_KEY;
+    if (!apiKey) {
+      console.warn("[Spoonacular] No API key found in environment");
+      return null;
+    }
+    try {
+      const url = new URL(`${SPOONACULAR_BASE}/${endpoint}`);
+      url.searchParams.append("apiKey", apiKey);
+      Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, v));
+      const res = await fetch(url.toString());
+      if (!res.ok) {
+        console.error(`[Spoonacular] API Error: ${res.status} ${res.statusText}`);
+        return null;
+      }
+      return await res.json();
+    } catch (err) {
+      console.error("[Spoonacular] Fetch Exception:", err);
+      return null;
+    }
   };
-  const stripHtml = (html: string) => html.replace(/<[^>]*>?/gm, '');
+  const stripHtml = (html: string | null | undefined) => {
+    if (!html) return "";
+    return html.replace(/<[^>]*>?/gm, '');
+  };
   app.get('/api/recipes', async (c) => {
     await RecipeEntity.ensureSeed(c.env);
     const userId = c.req.query('userId') || 'u1';
@@ -53,7 +71,6 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   });
   app.get('/api/recipes/:id', async (c) => {
     const id = c.req.param('id');
-    // Check if it's a numeric ID (Spoonacular) or our mock ID
     if (!isNaN(Number(id))) {
       const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
       if (r) {
@@ -81,10 +98,8 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
     const recipes = await Promise.all(
       pref.likedRecipeIds.map(async (id) => {
-        // First try local entities (for seeded recipes)
         const inst = new RecipeEntity(c.env, id);
         if (await inst.exists()) return await inst.getState();
-        // If not found, fetch from Spoonacular (if numeric)
         if (!isNaN(Number(id))) {
           const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
           if (r) return {
