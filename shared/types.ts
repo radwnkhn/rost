@@ -19,6 +19,10 @@ export interface Recipe {
   cuisine: string;
   cookingTime: string;
   difficulty: Difficulty;
+  authorHandle: string;
+  instagramUrl: string;
+  servings: string;
+  notes?: string;
 }
 export interface UserPreference {
   id: string; // Synonymous with userId for IndexedEntity compatibility

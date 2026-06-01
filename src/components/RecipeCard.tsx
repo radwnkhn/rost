@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
-import { Clock, ChefHat, Heart, X } from 'lucide-react';
+import { Clock, ChefHat, Heart, X, Instagram } from 'lucide-react';
 import { Recipe } from '@shared/types';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,6 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-25, 25]);
   const opacity = useTransform(x, [-300, -200, 0, 200, 300], [0, 1, 1, 1, 0]);
-  // Refined threshold for early visual feedback
   const likeOpacity = useTransform(x, [20, 100], [0, 1]);
   const skipOpacity = useTransform(x, [-100, -20], [1, 0]);
   const likeScale = useTransform(x, [0, 150], [0.8, 1.1]);
@@ -34,20 +33,8 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
       whileTap={{ scale: 0.98 }}
       className="relative h-full w-full max-w-sm sm:max-w-md cursor-grab active:cursor-grabbing select-none"
     >
-      {/* Savour Overlay (Right) */}
-      <motion.div
-        style={{ opacity: likeOpacity, scale: likeScale }}
-        className="overlay-label-savour"
-      >
-        SAVOUR
-      </motion.div>
-      {/* Pass Overlay (Left) */}
-      <motion.div
-        style={{ opacity: skipOpacity, scale: skipScale }}
-        className="overlay-label-pass"
-      >
-        PASS
-      </motion.div>
+      <motion.div style={{ opacity: likeOpacity, scale: likeScale }} className="overlay-label-savour">SAVOUR</motion.div>
+      <motion.div style={{ opacity: skipOpacity, scale: skipScale }} className="overlay-label-pass">PASS</motion.div>
       <div className="h-full w-full bg-card rounded-4xl overflow-hidden shadow-2xl border border-border flex flex-col group">
         {/* Image Section */}
         <div className="relative h-[65%] w-full overflow-hidden">
@@ -57,9 +44,16 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-rost-earth/90 via-transparent to-transparent opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
+          {/* Scraped Author Badge */}
+          <div className="absolute top-6 left-6 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-xl">
+            <div className="w-6 h-6 rounded-full bg-rost-terracotta flex items-center justify-center">
+              <Instagram className="w-3.5 h-3.5" />
+            </div>
+            <span className="text-xs font-bold tracking-tight">{recipe.authorHandle}</span>
+          </div>
           <div className="absolute bottom-6 left-6 right-6">
-            <Badge className="bg-rost-terracotta hover:bg-rost-terracotta text-white border-none mb-3 px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-lg">
+            <Badge className="bg-rost-terracotta hover:bg-rost-terracotta text-white border-none mb-3 px-3 py-1 text-[10px] font-black uppercase tracking-widest shadow-lg">
               {recipe.category}
             </Badge>
             <h2 className="text-3xl font-display font-black text-white leading-none tracking-tighter drop-shadow-md">
@@ -69,8 +63,8 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
         </div>
         {/* Info Section */}
         <div className="flex-1 p-6 flex flex-col justify-between bg-card">
-          <p className="text-muted-foreground line-clamp-2 text-base leading-snug font-medium">
-            {recipe.description}
+          <p className="text-muted-foreground line-clamp-2 text-base leading-snug font-medium italic">
+            "{recipe.description}"
           </p>
           <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground pt-4 border-t border-border">
             <div className="flex items-center gap-2">
@@ -96,7 +90,7 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
               aria-label="Savour recipe"
             >
               <Heart className="w-6 h-6 fill-current" />
-              <span className="hidden sm:inline">SAVOUR</span>
+              <span>SAVOUR</span>
             </button>
           </div>
         </div>
