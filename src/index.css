@@ -45,6 +45,25 @@
     --destructive-foreground: 0 0% 98%;
     --input: 25 30% 18%;
   }
+  * {
+    @apply border-border outline-none ring-offset-background transition-colors;
+  }
+  *:focus-visible {
+    @apply ring-2 ring-rost-terracotta ring-offset-2;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-rost-terracotta selection:text-white overflow-x-hidden;
+  }
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-rost-beige/50 dark:bg-rost-earth/50 rounded-full hover:bg-rost-terracotta/40 transition-colors;
+  }
 }
 @layer components {
   .btn-rost-terracotta {

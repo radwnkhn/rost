@@ -11,22 +11,20 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   const fetchFromSpoonacular = async (env: RostEnv, endpoint: string, params: Record<string, string> = {}) => {
     const apiKey = env.SPOONACULAR_API_KEY;
     if (!apiKey) {
-      console.warn("[Spoonacular] API Key missing");
+      console.error("[Spoonacular] FATAL: API Key missing from Environment");
       return null;
     }
     try {
       const url = new URL(`${SPOONACULAR_BASE}/${endpoint}`);
       url.searchParams.append("apiKey", apiKey);
-      // Sanitize params: remove empty, null, or undefined
       Object.entries(params).forEach(([k, v]) => {
         if (v && v.trim() !== "" && v !== "undefined" && v !== "null") {
           url.searchParams.append(k, v);
         }
       });
-      console.log(`[Spoonacular] Request: ${url.pathname}${url.search}`);
       const res = await fetch(url.toString(), {
         headers: { "Accept": "application/json" },
-        signal: AbortSignal.timeout(8000) // 8s timeout for stability
+        signal: AbortSignal.timeout(8000)
       });
       if (!res.ok) {
         const errText = await res.text();
@@ -45,15 +43,15 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   };
   const mapSpoonRecipe = (r: any): Recipe => ({
     id: String(r.id),
-    title: r.title,
-    description: stripHtml(r.summary || r.title),
-    imageUrl: r.image,
+    title: r.title || "Untitled Recipe",
+    description: stripHtml(r.summary || r.title || "No description provided."),
+    imageUrl: r.image || "https://images.unsplash.com/photo-1495195129352-aec325b55b65?auto=format&fit=crop&w=800&q=80",
     ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
-    instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Refer to original recipe details."],
-    category: r.dishTypes?.[0] || "General",
-    cuisine: r.cuisines?.[0] || "International",
-    cookingTime: `${r.readyInMinutes} mins`,
-    difficulty: r.readyInMinutes < 20 ? 'easy' : r.readyInMinutes < 45 ? 'medium' : 'hard'
+    instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["No detailed instructions available."],
+    category: (r.dishTypes && r.dishTypes.length > 0) ? r.dishTypes[0] : "General",
+    cuisine: (r.cuisines && r.cuisines.length > 0) ? r.cuisines[0] : "International",
+    cookingTime: `${r.readyInMinutes || 30} mins`,
+    difficulty: (r.readyInMinutes || 30) < 20 ? 'easy' : (r.readyInMinutes || 30) < 45 ? 'medium' : 'hard'
   });
   app.get('/api/recipes', async (c) => {
     try {
@@ -65,10 +63,9 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
       const maxTime = c.req.query('maxTime');
       const pref = await UserPreferenceEntity.getForUser(c.env, userId);
       const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
-      const randomOffset = Math.floor(Math.random() * 50);
       const spoonData = await fetchFromSpoonacular(c.env, "complexSearch", {
-        number: "40", // Larger pool to ensure enough unique ones
-        offset: String(randomOffset),
+        number: "50",
+        offset: String(Math.floor(Math.random() * 20)),
         sort: "random",
         addRecipeInformation: "true",
         fillIngredients: "true",
@@ -81,13 +78,11 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
       if (spoonData?.results && Array.isArray(spoonData.results) && spoonData.results.length > 0) {
         recipes = spoonData.results.map(mapSpoonRecipe);
       } else {
-        console.warn("[Discovery] Falling back to mock data due to empty/failed Spoonacular response");
+        console.warn("[Discovery] Empty Spoonacular response, falling back to mock data");
         const { items } = await RecipeEntity.list(c.env, null, 100);
         recipes = items;
       }
-      // Strict filter for un-swiped recipes only
       const filtered = recipes.filter(r => !swipedIds.has(r.id));
-      // Shuffle and take a chunk
       const finalSelection = filtered.sort(() => Math.random() - 0.5).slice(0, 15);
       return ok(c, finalSelection);
     } catch (err) {
@@ -97,7 +92,6 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   });
   app.get('/api/recipes/:id', async (c) => {
     const id = c.req.param('id');
-    // If numeric, it's likely a Spoonacular ID
     if (/^\d+$/.test(id)) {
       const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
       if (r) return ok(c, mapSpoonRecipe(r));
@@ -119,8 +113,7 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     );
     let spoonRecipes: Recipe[] = [];
     if (spoonIds.length > 0) {
-      // Chunking for informationBulk if there are many IDs
-      const batchIds = spoonIds.slice(0, 50); // API limit usually
+      const batchIds = spoonIds.slice(0, 50);
       const bulkData = await fetchFromSpoonacular(c.env, "informationBulk", {
         ids: batchIds.join(','),
       }) as any[];
@@ -129,7 +122,7 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
       }
     }
     const all = [...mockRecipes.filter(r => r !== null), ...spoonRecipes];
-    return ok(c, all);
+    return ok(c, all as Recipe[]);
   });
   app.post('/api/recipes/:id/action', async (c) => {
     const id = c.req.param('id');

@@ -21,12 +21,11 @@ export const usePlatePalateStore = create<RostState>()(
     (set) => ({
       userId: 'u1',
       isSidebarOpen: false,
-      filters: DEFAULT_FILTERS,
+      filters: { ...DEFAULT_FILTERS },
       setUserId: (id: string) => set({ userId: id }),
       toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
       setFilters: (newFilters: Partial<RecipeFilters>) =>
         set((state) => {
-          // Validation for numeric constraints
           const validatedFilters = { ...newFilters };
           if (typeof validatedFilters.maxTime === 'number') {
             validatedFilters.maxTime = Math.max(5, Math.min(180, validatedFilters.maxTime));
@@ -35,17 +34,12 @@ export const usePlatePalateStore = create<RostState>()(
             filters: { ...state.filters, ...validatedFilters }
           };
         }),
-      resetFilters: () => set({ 
-        filters: {
-          cuisine: [],
-          category: [],
-          diet: [],
-          maxTime: 60,
-        } 
+      resetFilters: () => set({
+        filters: { ...DEFAULT_FILTERS }
       }),
     }),
     {
-      name: 'rost-ui-storage-v2',
+      name: 'rost-final-v3', // Unique key to prevent legacy hydration issues
     }
   )
 );

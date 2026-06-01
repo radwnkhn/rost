@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Sparkles, RefreshCcw, Heart, X } from 'lucide-react';
@@ -18,6 +18,11 @@ export function HomePage() {
   const filters = usePlatePalateStore(s => s.filters);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [exitDirection, setExitDirection] = useState(0);
+  // RESET LOGIC: Ensure deck starts from beginning when discovery parameters change
+  useEffect(() => {
+    setCurrentIndex(0);
+    setExitDirection(0);
+  }, [filters, userId]);
   const queryParams = useMemo(() => {
     const params = new URLSearchParams();
     params.append('userId', userId);
@@ -30,7 +35,7 @@ export function HomePage() {
   const { data: recipes, isLoading, error, refetch } = useQuery({
     queryKey: ['recipes', 'discovery', userId, filters],
     queryFn: () => api<Recipe[]>(`/api/recipes?${queryParams}`),
-    staleTime: 0, // Ensure discovery is always fresh when filters change
+    staleTime: 0,
   });
   const swipeMutation = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'like' | 'dislike' }) =>
@@ -47,7 +52,7 @@ export function HomePage() {
   const currentRecipe = recipes?.[currentIndex];
   const handleLike = useCallback(() => {
     if (currentRecipe) {
-      setExitDirection(1); // Swipe Right
+      setExitDirection(1);
       swipeMutation.mutate({ id: currentRecipe.id, action: 'like' });
       toast.success(`Savouring ${currentRecipe.title}!`, {
         icon: <Heart className="w-4 h-4 fill-rost-terracotta text-rost-terracotta" />
@@ -57,7 +62,7 @@ export function HomePage() {
   }, [currentRecipe, swipeMutation]);
   const handleSkip = useCallback(() => {
     if (currentRecipe) {
-      setExitDirection(-1); // Swipe Left
+      setExitDirection(-1);
       swipeMutation.mutate({ id: currentRecipe.id, action: 'dislike' });
       toast("Passed on that one", {
         icon: <X className="w-4 h-4 text-rost-clay" />
@@ -70,7 +75,7 @@ export function HomePage() {
     setExitDirection(0);
     await queryClient.invalidateQueries({ queryKey: ['recipes', 'discovery'] });
     refetch();
-    toast.info("Discovery deck refreshed with Rost!");
+    toast.info("Discovery deck refreshed!");
   };
   useHotkeys('right', handleLike, [handleLike]);
   useHotkeys('left', handleSkip, [handleSkip]);
@@ -86,7 +91,7 @@ export function HomePage() {
           </div>
           {isLoading ? (
             <div className="w-full max-w-md aspect-[4/5] bg-card rounded-4xl border border-border p-6 space-y-6 shadow-soft">
-              <Skeleton className="w-full h-2/3 rounded-3xl bg-rost-beige/30" />
+              <Skeleton className="w-full h-2/3 rounded-4xl bg-rost-beige/30" />
               <div className="space-y-3">
                 <Skeleton className="h-8 w-3/4 bg-rost-beige/30" />
                 <Skeleton className="h-4 w-full bg-rost-beige/30" />
