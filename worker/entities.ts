@@ -31,11 +31,20 @@ export class UserPreferenceEntity extends IndexedEntity<UserPreference> {
   static readonly entityName = "preference";
   static readonly indexName = "preferences";
   static readonly initialState: UserPreference = {
+    id: "",
     userId: "",
     likedRecipeIds: [],
     dislikedRecipeIds: []
   };
-  static keyOf(state: UserPreference): string {
-    return state.userId;
+  static keyOf<U extends { id: string }>(state: U): string {
+    return state.id;
+  }
+  static async getForUser(env: any, userId: string): Promise<UserPreference> {
+    const inst = new UserPreferenceEntity(env, userId);
+    const state = await inst.getState();
+    if (!state.userId) {
+      return { id: userId, userId, likedRecipeIds: [], dislikedRecipeIds: [] };
+    }
+    return state;
   }
 }

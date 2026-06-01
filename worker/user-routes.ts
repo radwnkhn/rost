@@ -1,75 +1,71 @@
 import { Hono } from "hono";
 import type { Env } from './core-utils';
-import { UserEntity, ChatBoardEntity } from "./entities";
+import { UserEntity, RecipeEntity, UserPreferenceEntity } from "./entities";
 import { ok, bad, notFound, isStr } from './core-utils';
-
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
-  app.get('/api/test', (c) => c.json({ success: true, data: { name: 'CF Workers Demo' }}));
-
-  // USERS
-  app.get('/api/users', async (c) => {
-    await UserEntity.ensureSeed(c.env);
-    const cq = c.req.query('cursor');
-    const lq = c.req.query('limit');
-    const page = await UserEntity.list(c.env, cq ?? null, lq ? Math.max(1, (Number(lq) | 0)) : undefined);
-    return ok(c, page);
+  // SEEDING
+  const ensureSeeded = async (env: Env) => {
+    await RecipeEntity.ensureSeed(env);
+    await UserEntity.ensureSeed(env);
+  };
+  // RECIPES DISCOVERY
+  app.get('/api/recipes', async (c) => {
+    await ensureSeeded(c.env);
+    const userId = c.req.query('userId') || 'u1'; // Default for demo
+    // Get all recipes
+    const { items: allRecipes } = await RecipeEntity.list(c.env, null, 100);
+    // Get user preferences to filter out swiped ones
+    const pref = await UserPreferenceEntity.getForUser(c.env, userId);
+    const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
+    // Apply filters from query params
+    const cuisine = c.req.queries('cuisine[]');
+    const category = c.req.queries('category[]');
+    let filtered = allRecipes.filter(r => !swipedIds.has(r.id));
+    if (cuisine && cuisine.length > 0) {
+      filtered = filtered.filter(r => cuisine.includes(r.cuisine));
+    }
+    if (category && category.length > 0) {
+      filtered = filtered.filter(r => category.includes(r.category));
+    }
+    return ok(c, filtered);
   });
-
-  app.post('/api/users', async (c) => {
-    const { name } = (await c.req.json()) as { name?: string };
-    if (!name?.trim()) return bad(c, 'name required');
-    return ok(c, await UserEntity.create(c.env, { id: crypto.randomUUID(), name: name.trim() }));
+  app.get('/api/recipes/:id', async (c) => {
+    const id = c.req.param('id');
+    const recipe = new RecipeEntity(c.env, id);
+    if (!await recipe.exists()) return notFound(c, 'Recipe not found');
+    return ok(c, await recipe.getState());
   });
-
-  // CHATS
-  app.get('/api/chats', async (c) => {
-    await ChatBoardEntity.ensureSeed(c.env);
-    const cq = c.req.query('cursor');
-    const lq = c.req.query('limit');
-    const page = await ChatBoardEntity.list(c.env, cq ?? null, lq ? Math.max(1, (Number(lq) | 0)) : undefined);
-    return ok(c, page);
+  // SAVED RECIPES
+  app.get('/api/saved-recipes', async (c) => {
+    const userId = c.req.query('userId') || 'u1';
+    const pref = await UserPreferenceEntity.getForUser(c.env, userId);
+    const recipes = await Promise.all(
+      pref.likedRecipeIds.map(async (id) => {
+        const r = new RecipeEntity(c.env, id);
+        return await r.getState();
+      })
+    );
+    return ok(c, recipes.filter(r => r.id !== ""));
   });
-
-  app.post('/api/chats', async (c) => {
-    const { title } = (await c.req.json()) as { title?: string };
-    if (!title?.trim()) return bad(c, 'title required');
-    const created = await ChatBoardEntity.create(c.env, { id: crypto.randomUUID(), title: title.trim(), messages: [] });
-    return ok(c, { id: created.id, title: created.title });
-  });
-
-  // MESSAGES
-  app.get('/api/chats/:chatId/messages', async (c) => {
-    const chat = new ChatBoardEntity(c.env, c.req.param('chatId'));
-    if (!await chat.exists()) return notFound(c, 'chat not found');
-    return ok(c, await chat.listMessages());
-  });
-
-  app.post('/api/chats/:chatId/messages', async (c) => {
-    const chatId = c.req.param('chatId');
-    const { userId, text } = (await c.req.json()) as { userId?: string; text?: string };
-    if (!isStr(userId) || !text?.trim()) return bad(c, 'userId and text required');
-    const chat = new ChatBoardEntity(c.env, chatId);
-    if (!await chat.exists()) return notFound(c, 'chat not found');
-    return ok(c, await chat.sendMessage(userId, text.trim()));
-  });
-
-  // DELETE: Users
-  app.delete('/api/users/:id', async (c) => ok(c, { id: c.req.param('id'), deleted: await UserEntity.delete(c.env, c.req.param('id')) }));
-
-  app.post('/api/users/deleteMany', async (c) => {
-    const { ids } = (await c.req.json()) as { ids?: string[] };
-    const list = ids?.filter(isStr) ?? [];
-    if (list.length === 0) return bad(c, 'ids required');
-    return ok(c, { deletedCount: await UserEntity.deleteMany(c.env, list), ids: list });
-  });
-
-  // DELETE: Chats
-  app.delete('/api/chats/:id', async (c) => ok(c, { id: c.req.param('id'), deleted: await ChatBoardEntity.delete(c.env, c.req.param('id')) }));
-
-  app.post('/api/chats/deleteMany', async (c) => {
-    const { ids } = (await c.req.json()) as { ids?: string[] };
-    const list = ids?.filter(isStr) ?? [];
-    if (list.length === 0) return bad(c, 'ids required');
-    return ok(c, { deletedCount: await ChatBoardEntity.deleteMany(c.env, list), ids: list });
+  // ACTIONS (LIKE/DISLIKE)
+  app.post('/api/recipes/:id/action', async (c) => {
+    const id = c.req.param('id');
+    const { userId, action } = (await c.req.json()) as { userId: string, action: 'like' | 'dislike' | 'unlike' };
+    if (!userId) return bad(c, 'userId required');
+    const prefInst = new UserPreferenceEntity(c.env, userId);
+    await prefInst.mutate((s) => {
+      const state = s.userId ? s : { id: userId, userId, likedRecipeIds: [], dislikedRecipeIds: [] };
+      if (action === 'like') {
+        if (!state.likedRecipeIds.includes(id)) state.likedRecipeIds.push(id);
+        state.dislikedRecipeIds = state.dislikedRecipeIds.filter(rid => rid !== id);
+      } else if (action === 'dislike') {
+        if (!state.dislikedRecipeIds.includes(id)) state.dislikedRecipeIds.push(id);
+        state.likedRecipeIds = state.likedRecipeIds.filter(rid => rid !== id);
+      } else if (action === 'unlike') {
+        state.likedRecipeIds = state.likedRecipeIds.filter(rid => rid !== id);
+      }
+      return state;
+    });
+    return ok(c, { success: true });
   });
 }

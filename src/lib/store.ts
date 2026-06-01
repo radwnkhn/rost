@@ -1,31 +1,25 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 interface PlatePalateState {
-  likedRecipeIds: string[];
-  likeRecipe: (id: string) => void;
-  unlikeRecipe: (id: string) => void;
-  isLiked: (id: string) => boolean;
+  userId: string;
+  isSidebarOpen: boolean;
+  setUserId: (id: string) => void;
+  toggleSidebar: () => void;
+  likedRecipeIds: string[]; // For optimistic header counter
+  setLikedRecipeIds: (ids: string[]) => void;
 }
 export const usePlatePalateStore = create<PlatePalateState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
+      userId: 'u1',
+      isSidebarOpen: false,
       likedRecipeIds: [],
-      likeRecipe: (id: string) => {
-        const { likedRecipeIds } = get();
-        if (!likedRecipeIds.includes(id)) {
-          set({ likedRecipeIds: [...likedRecipeIds, id] });
-        }
-      },
-      unlikeRecipe: (id: string) => {
-        const { likedRecipeIds } = get();
-        set({ likedRecipeIds: likedRecipeIds.filter((rid) => rid !== id) });
-      },
-      isLiked: (id: string) => {
-        return get().likedRecipeIds.includes(id);
-      },
+      setUserId: (id: string) => set({ userId: id }),
+      toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+      setLikedRecipeIds: (ids: string[]) => set({ likedRecipeIds: ids }),
     }),
     {
-      name: 'plate-palate-storage',
+      name: 'plate-palate-ui-storage',
     }
   )
 );

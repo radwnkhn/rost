@@ -21,9 +21,16 @@ export interface Recipe {
   difficulty: Difficulty;
 }
 export interface UserPreference {
+  id: string; // Synonymous with userId for IndexedEntity compatibility
   userId: string;
   likedRecipeIds: string[];
   dislikedRecipeIds: string[];
+}
+export interface RecipeFilters {
+  cuisine?: string[];
+  category?: string[];
+  maxTime?: number;
+  difficulty?: Difficulty[];
 }
 export interface Chat {
   id: string;

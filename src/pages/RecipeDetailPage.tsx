@@ -1,33 +1,68 @@
 import React from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
-  ChevronLeft, 
-  Clock, 
-  ChefHat, 
-  Heart, 
-  Utensils, 
+import {
+  ChevronLeft,
+  Clock,
+  ChefHat,
+  Heart,
+  Utensils,
   CheckCircle2,
-  Share2
+  Share2,
+  Loader2
 } from 'lucide-react';
-import { MOCK_RECIPES } from '@shared/mock-data';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePlatePalateStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Header } from '@/components/Header';
+import { api } from '@/lib/api-client';
+import { Recipe } from '@shared/types';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from 'sonner';
 export default function RecipeDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const recipe = MOCK_RECIPES.find((r) => r.id === id);
-  const likedRecipeIds = usePlatePalateStore((s) => s.likedRecipeIds);
-  const likeRecipe = usePlatePalateStore((s) => s.likeRecipe);
-  const unlikeRecipe = usePlatePalateStore((s) => s.unlikeRecipe);
-  const isSaved = id ? likedRecipeIds.includes(id) : false;
-  if (!recipe) {
+  const queryClient = useQueryClient();
+  const { data: recipe, isLoading, error } = useQuery({
+    queryKey: ['recipe', id],
+    queryFn: () => api<Recipe>(`/api/recipes/${id}`),
+    enabled: !!id,
+  });
+  const { data: savedRecipes } = useQuery({
+    queryKey: ['saved-recipes'],
+    queryFn: () => api<Recipe[]>('/api/saved-recipes?userId=u1'),
+  });
+  const likeMutation = useMutation({
+    mutationFn: (action: 'like' | 'unlike') =>
+      api(`/api/recipes/${id}/action`, {
+        method: 'POST',
+        body: JSON.stringify({ userId: 'u1', action }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['saved-recipes'] });
+      toast.success(isSaved ? "Removed from collection" : "Saved to collection");
+    }
+  });
+  const isSaved = savedRecipes?.some(r => r.id === id);
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 py-12 space-y-8">
+          <Skeleton className="w-full aspect-video rounded-3xl" />
+          <div className="space-y-4">
+            <Skeleton className="h-12 w-2/3" />
+            <Skeleton className="h-6 w-full" />
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+  if (error || !recipe) {
     return (
       <AppLayout container>
         <div className="text-center py-20">
@@ -38,8 +73,7 @@ export default function RecipeDetailPage() {
     );
   }
   const toggleSave = () => {
-    if (isSaved) unlikeRecipe(recipe.id);
-    else likeRecipe(recipe.id);
+    likeMutation.mutate(isSaved ? 'unlike' : 'like');
   };
   return (
     <AppLayout>
@@ -50,7 +84,6 @@ export default function RecipeDetailPage() {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-8"
         >
-          {/* Hero Section */}
           <div className="relative group">
             <Button
               variant="secondary"
@@ -69,23 +102,16 @@ export default function RecipeDetailPage() {
             </div>
             <div className="absolute top-4 right-4 flex gap-2">
               <Button
-                variant="secondary"
-                size="icon"
-                className="rounded-full bg-background/80 backdrop-blur hover:bg-background"
-              >
-                <Share2 className="w-4 h-4" />
-              </Button>
-              <Button
                 variant={isSaved ? "default" : "secondary"}
                 size="icon"
+                disabled={likeMutation.isPending}
                 className={`rounded-full bg-background/80 backdrop-blur hover:bg-background ${isSaved ? 'text-primary-orange' : ''}`}
                 onClick={toggleSave}
               >
-                <Heart className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
+                {likeMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Heart className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />}
               </Button>
             </div>
           </div>
-          {/* Title & Metadata */}
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline" className="bg-primary-orange/10 text-primary-orange border-primary-orange/20 px-3 py-1">
@@ -124,13 +150,9 @@ export default function RecipeDetailPage() {
               <span className="font-semibold">Vibrant</span>
             </div>
           </div>
-          {/* Content Grid */}
           <div className="grid md:grid-cols-3 gap-12 pt-4">
-            {/* Ingredients */}
             <div className="md:col-span-1 space-y-6">
-              <h3 className="text-xl font-bold flex items-center gap-2">
-                Ingredients
-              </h3>
+              <h3 className="text-xl font-bold">Ingredients</h3>
               <ul className="space-y-4">
                 {recipe.ingredients.map((item, idx) => (
                   <li key={idx} className="flex items-start space-x-3 group cursor-pointer">
@@ -145,11 +167,8 @@ export default function RecipeDetailPage() {
                 ))}
               </ul>
             </div>
-            {/* Instructions */}
             <div className="md:col-span-2 space-y-6">
-              <h3 className="text-xl font-bold flex items-center gap-2">
-                Instructions
-              </h3>
+              <h3 className="text-xl font-bold">Instructions</h3>
               <div className="space-y-8">
                 {recipe.instructions.map((step, idx) => (
                   <div key={idx} className="flex gap-6 relative">
@@ -160,9 +179,7 @@ export default function RecipeDetailPage() {
                       <div className="absolute left-4 top-8 bottom-0 w-px bg-border -ml-[0.5px]" />
                     )}
                     <div className="flex-1 pb-4">
-                      <p className="text-foreground leading-relaxed text-lg">
-                        {step}
-                      </p>
+                      <p className="text-foreground leading-relaxed text-lg">{step}</p>
                     </div>
                   </div>
                 ))}
