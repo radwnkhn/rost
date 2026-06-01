@@ -1,45 +1,31 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { RecipeFilters } from '@shared/types';
-interface RostState {
-  userId: string;
-  isSidebarOpen: boolean;
-  filters: RecipeFilters;
-  setUserId: (id: string) => void;
-  toggleSidebar: () => void;
-  setFilters: (filters: Partial<RecipeFilters>) => void;
-  resetFilters: () => void;
+interface PlatePalateState {
+  likedRecipeIds: string[];
+  likeRecipe: (id: string) => void;
+  unlikeRecipe: (id: string) => void;
+  isLiked: (id: string) => boolean;
 }
-const DEFAULT_FILTERS: RecipeFilters = {
-  cuisine: [],
-  category: [],
-  diet: [],
-  maxTime: 120,
-};
-export const usePlatePalateStore = create<RostState>()(
+export const usePlatePalateStore = create<PlatePalateState>()(
   persist(
-    (set) => ({
-      userId: 'u1',
-      isSidebarOpen: false,
-      filters: { ...DEFAULT_FILTERS },
-      setUserId: (id: string) => set({ userId: id }),
-      toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
-      setFilters: (newFilters: Partial<RecipeFilters>) =>
-        set((state) => {
-          const validatedFilters = { ...newFilters };
-          if (typeof validatedFilters.maxTime === 'number') {
-            validatedFilters.maxTime = Math.max(5, Math.min(120, validatedFilters.maxTime));
-          }
-          return {
-            filters: { ...state.filters, ...validatedFilters }
-          };
-        }),
-      resetFilters: () => set({
-        filters: { ...DEFAULT_FILTERS }
-      }),
+    (set, get) => ({
+      likedRecipeIds: [],
+      likeRecipe: (id: string) => {
+        const { likedRecipeIds } = get();
+        if (!likedRecipeIds.includes(id)) {
+          set({ likedRecipeIds: [...likedRecipeIds, id] });
+        }
+      },
+      unlikeRecipe: (id: string) => {
+        const { likedRecipeIds } = get();
+        set({ likedRecipeIds: likedRecipeIds.filter((rid) => rid !== id) });
+      },
+      isLiked: (id: string) => {
+        return get().likedRecipeIds.includes(id);
+      },
     }),
     {
-      name: 'rost-final-v4',
+      name: 'plate-palate-storage',
     }
   )
 );

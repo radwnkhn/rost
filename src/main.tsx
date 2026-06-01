@@ -12,6 +12,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
+import RecipeDetailPage from '@/pages/RecipeDetailPage'
+import { SavedRecipesPage } from '@/pages/SavedRecipesPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -21,12 +23,12 @@ const router = createBrowserRouter([
   },
   {
     path: "/recipe/:id",
-    element: <div className="p-8 text-center">Recipe Detail View (Phase 2)</div>,
+    element: <RecipeDetailPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: "/saved",
-    element: <div className="p-8 text-center">Saved Recipes View (Phase 2)</div>,
+    element: <SavedRecipesPage />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);
