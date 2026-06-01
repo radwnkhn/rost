@@ -19,8 +19,8 @@ export interface Recipe {
   cuisine: string;
   cookingTime: string;
   difficulty: Difficulty;
-  authorHandle: string;
-  instagramUrl: string;
+  sourceName: string;
+  sourceUrl: string;
   servings: string;
   notes?: string;
 }

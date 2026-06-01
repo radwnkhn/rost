@@ -23,8 +23,8 @@ export class RecipeEntity extends IndexedEntity<Recipe> {
     cuisine: "",
     cookingTime: "",
     difficulty: "easy",
-    authorHandle: "",
-    instagramUrl: "",
+    sourceName: "",
+    sourceUrl: "",
     servings: ""
   };
   static seedData = MOCK_RECIPES;

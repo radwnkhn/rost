@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Clock, ChefHat, Trash2, ArrowRight, Loader2, Instagram } from 'lucide-react';
+import { Clock, ChefHat, Trash2, ArrowRight, Loader2, Globe } from 'lucide-react';
 import { Recipe } from '@shared/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -45,15 +45,15 @@ export function SavedRecipeCard({ recipe }: SavedRecipeCardProps) {
             Cook this <ArrowRight className="w-4 h-4" />
           </span>
         </div>
-        <div className="absolute top-4 left-4 px-2 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-[10px] font-bold">
-          {recipe.authorHandle}
+        <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rost-earth/80 backdrop-blur-md border border-white/10 text-white text-[10px] font-black uppercase tracking-tight">
+          {recipe.sourceName}
         </div>
       </Link>
       <div className="p-6 space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-rost-olive/70">
-            <Instagram className="w-3 h-3" />
-            <span>{recipe.authorHandle}</span>
+            <Globe className="w-3 h-3" />
+            <span>{recipe.sourceName}</span>
           </div>
           <h3 className="font-display font-black text-xl leading-tight line-clamp-1 group-hover:text-rost-terracotta transition-colors tracking-tighter text-rost-earth">
             <Link to={`/recipe/${recipe.id}`}>{recipe.title}</Link>

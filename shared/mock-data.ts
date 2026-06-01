@@ -1,78 +1,102 @@
 import type { User, Recipe } from './types';
 export const MOCK_USERS: User[] = [
-  { id: 'u1', name: 'Chef PlatePalate' }
+  { id: 'u1', name: 'Editorial Curator' }
 ];
 export const MOCK_RECIPES: Recipe[] = [
   {
-    id: 'scraped-1',
-    title: 'Honey Harissa Roasted Carrots',
-    description: 'Sweet, spicy, and perfectly charred carrots topped with whipped feta and toasted pistachios.',
-    imageUrl: 'https://images.unsplash.com/photo-1590779033100-9f60705a2f3b?auto=format&fit=crop&w=800&q=80',
-    ingredients: ['1lb Heirloom Carrots', '2 tbsp Harissa Paste', '3 tbsp Honey', '1 cup Feta Cheese', '1/4 cup Pistachios', 'Fresh Mint'],
+    id: 'editorial-1',
+    title: 'Miso-Maple Roasted Squash',
+    description: 'A sophisticated autumn side dish where the deep umami of white miso meets the woody sweetness of maple syrup.',
+    imageUrl: 'https://images.unsplash.com/photo-1506459225024-1428097a7e18?auto=format&fit=crop&w=800&q=80',
+    ingredients: [
+      '2 lbs Honeynut or Butternut squash, halved and seeded',
+      '2 tbsp White Miso paste',
+      '3 tbsp Grade A Maple Syrup',
+      '2 tbsp Neutral oil (Grapeseed or Avocado)',
+      '1 tbsp Rice vinegar',
+      '1/4 cup Toasted pumpkin seeds (pepitas)',
+      'Flaky sea salt and black pepper'
+    ],
     instructions: [
-      'Preheat your oven to 425°F (220°C). Scrub the heirloom carrots but leave some of the green stems for that rustic aesthetic.',
-      'In a small bowl, whisk together the harissa paste, honey, and a glug of olive oil until emulsified.',
-      'Toss the carrots in the honey-harissa mixture on a large baking sheet, ensuring every inch is coated.',
-      'Roast for 25-30 minutes until the edges are beautifully charred and the centers are tender.',
-      'While roasting, whip the feta with a splash of cream or Greek yogurt in a food processor until silky smooth.',
-      'Spread the whipped feta on a platter, top with hot carrots, crushed pistachios, and fresh mint leaves.'
+      'Preheat your oven to 400°F (200°C). Line a large rimmed baking sheet with parchment paper.',
+      'In a small bowl, whisk together the miso, maple syrup, oil, and rice vinegar until a smooth emulsion forms.',
+      'Score the flesh of the squash in a crosshatch pattern, being careful not to cut through the skin.',
+      'Brush the miso-maple glaze generously over the cut sides of the squash. Season lightly with black pepper.',
+      'Roast for 35-45 minutes, brushing with more glaze halfway through, until the squash is tender and the edges are caramelized and slightly charred.',
+      'Remove from oven, sprinkle with toasted pumpkin seeds and a pinch of flaky salt before serving hot.'
     ],
     category: 'Side Dish',
-    cuisine: 'Middle Eastern',
-    cookingTime: '35 mins',
-    difficulty: 'medium',
-    authorHandle: '@earthy.eats',
-    instagramUrl: 'https://instagram.com/p/placeholder1',
-    servings: '4 people',
-    notes: 'The char on the carrots is where the flavor lives—don\'t be afraid of those dark edges!'
-  },
-  {
-    id: 'scraped-2',
-    title: 'Slow-Roasted Tomato Confit Pasta',
-    description: 'A luxurious, velvety pasta made with tomatoes slow-cooked in olive oil, garlic, and thyme.',
-    imageUrl: 'https://images.unsplash.com/photo-1473093226795-af9932fe5856?auto=format&fit=crop&w=800&q=80',
-    ingredients: ['2 pints Cherry Tomatoes', '1 cup Extra Virgin Olive Oil', '6 cloves Garlic', 'Fresh Thyme', '500g Rigatoni', 'Burrata Cheese'],
-    instructions: [
-      'Place tomatoes, smashed garlic cloves, and thyme sprigs in a deep baking dish. Submerge them completely in the olive oil.',
-      'Slow roast at 300°F (150°C) for about 45 minutes to an hour. The tomatoes should be bursting and soft, but not browned.',
-      'Bring a large pot of salted water to a boil and cook the rigatoni until just shy of al dente.',
-      'Reserve a cup of pasta water. Drain the pasta and return to the pot.',
-      'Add several generous ladles of the tomato oil and the softened tomatoes to the pasta. Toss vigorously.',
-      'Add pasta water as needed to create a glossy emulsion that coats every ridge of the rigatoni.',
-      'Serve in deep bowls topped with a cold ball of burrata and a crack of black pepper.'
-    ],
-    category: 'Dinner',
-    cuisine: 'Italian',
-    cookingTime: '65 mins',
+    cuisine: 'Modern American',
+    cookingTime: '55 mins',
     difficulty: 'easy',
-    authorHandle: '@rost.kitchen',
-    instagramUrl: 'https://instagram.com/p/placeholder2',
-    servings: '3 people',
-    notes: 'Save the leftover tomato oil! It is liquid gold for dipping bread or frying eggs the next morning.'
+    sourceName: 'NYT Cooking',
+    sourceUrl: 'https://cooking.nytimes.com',
+    servings: '4 servings',
+    notes: 'The key to the depth of flavor is the caramelization. If your oven runs cool, give it an extra 5 minutes to ensure the miso glaze turns a dark, rich brown.'
   },
   {
-    id: 'scraped-3',
-    title: 'Crispy Miso Butter Salmon',
-    description: 'Umami-rich miso butter glaze over perfectly seared salmon with a shatteringly crisp skin.',
-    imageUrl: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
-    ingredients: ['2 Salmon Fillets', '2 tbsp White Miso', '2 tbsp Softened Butter', '1 tsp Grated Ginger', 'Bok Choy', 'Sesame Seeds'],
+    id: 'editorial-2',
+    title: 'Saffron & Garlic Shrimp Orzo',
+    description: 'A vibrant, one-pan Mediterranean masterpiece featuring aromatics steeped in golden saffron-infused stock.',
+    imageUrl: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80',
+    ingredients: [
+      '1 lb Large shrimp, peeled and deveined',
+      '1.5 cups Orzo pasta',
+      '3 cups Chicken or Seafood stock',
+      'A generous pinch of Saffron threads',
+      '4 cloves Garlic, thinly sliced',
+      '1 Shallot, finely minced',
+      '1/2 cup Dry white wine',
+      'Fresh parsley and Lemon wedges'
+    ],
     instructions: [
-      'Pat the salmon skin bone-dry with paper towels. This is the most crucial step for a crispy result.',
-      'Mix the miso, butter, and ginger into a smooth paste.',
-      'Place salmon skin-side down in a cold non-stick pan. Turn heat to medium-high.',
-      'Press down firmly with a spatula for the first 60 seconds to prevent curling.',
-      'Sear for 5-6 minutes until the skin is golden and crispy. Flip the fish.',
-      'Immediately brush the miso butter generously over the crispy skin side.',
-      'Cook for another 2 minutes while the butter melts and glazes the fish.',
-      'Serve alongside steamed bok choy and sprinkle with toasted sesame seeds.'
+      'Warm the stock in a small saucepan and add the saffron threads. Let steep for at least 10 minutes until the liquid is deep gold.',
+      'In a wide skillet, heat olive oil over medium heat. Sauté the shallots and garlic until translucent and fragrant (about 3 minutes).',
+      'Add the dry orzo to the skillet. Toast the grains, stirring constantly, for 2-3 minutes until they smell nutty and turn golden-brown.',
+      'Deglaze the pan with white wine, scraping up any browned bits. Let the wine reduce by half.',
+      'Pour in the saffron stock. Bring to a gentle simmer, cover, and cook for 8-10 minutes, stirring occasionally to prevent sticking.',
+      'Once the orzo is nearly tender, nestle the shrimp into the pasta. Cover and cook for another 3-4 minutes until the shrimp are pink and opaque.',
+      'Finish with a squeeze of fresh lemon and a handful of chopped parsley.'
     ],
     category: 'Dinner',
-    cuisine: 'Japanese Fusion',
-    cookingTime: '15 mins',
+    cuisine: 'Mediterranean',
+    cookingTime: '30 mins',
     difficulty: 'medium',
-    authorHandle: '@the.modern.chef',
-    instagramUrl: 'https://instagram.com/p/placeholder3',
-    servings: '2 people',
-    notes: 'The "cold pan" method ensures the fat renders out slowly, resulting in the crispiest skin imaginable.'
+    sourceName: 'Bon Appétit',
+    sourceUrl: 'https://www.bonappetit.com',
+    servings: '3 servings',
+    notes: 'The key to the orzo is toastiness—don’t skip browning the dry grains in the skillet; it provides a structural integrity and nutty flavor that defines the dish.'
+  },
+  {
+    id: 'editorial-3',
+    title: 'Classic Shakshuka with Marinated Feta',
+    description: 'Poached eggs in a rich, spiced tomato and bell pepper sauce, elevated with herb-marinated feta cheese.',
+    imageUrl: 'https://images.unsplash.com/photo-1590412200988-a436bb7050a8?auto=format&fit=crop&w=800&q=80',
+    ingredients: [
+      '6 Large eggs',
+      '1 can (28oz) Whole peeled tomatoes, crushed by hand',
+      '2 Red bell peppers, sliced into strips',
+      '1 Large onion, diced',
+      '2 tsp Smoked Paprika',
+      '1 tsp Cumin seeds',
+      '1/2 tsp Cayenne pepper',
+      '200g Feta cheese, cubed and tossed with olive oil and oregano'
+    ],
+    instructions: [
+      'In a heavy cast-iron skillet, sauté onions and bell peppers in olive oil until soft and starting to brown (about 8-10 minutes).',
+      'Add the cumin, paprika, and cayenne. Toast the spices for 1 minute until highly aromatic.',
+      'Pour in the hand-crushed tomatoes and their juices. Simmer uncovered for 15-20 minutes until the sauce thickens significantly.',
+      'Using the back of a spoon, create 6 small wells in the sauce. Carefully crack an egg into each well.',
+      'Cover the skillet and cook for 5-8 minutes. You want the whites to be set but the yolks to remain beautifully runny.',
+      'Remove from heat. Scatter the marinated feta cubes and fresh cilantro over the top. Serve immediately with crusty sourdough bread.'
+    ],
+    category: 'Breakfast',
+    cuisine: 'Middle Eastern',
+    cookingTime: '40 mins',
+    difficulty: 'medium',
+    sourceName: 'The Modern Pantry',
+    sourceUrl: 'https://www.themodernpantry.com',
+    servings: '2-4 servings',
+    notes: 'For a truly professional finish, hand-crush the whole tomatoes. This results in a sauce with varied textures rather than the uniform mush of canned crushed tomatoes.'
   }
 ];

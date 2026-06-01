@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
-import { Clock, ChefHat, Heart, X, Instagram } from 'lucide-react';
+import { Clock, ChefHat, Heart, X, Globe } from 'lucide-react';
 import { Recipe } from '@shared/types';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -45,12 +45,10 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
-          {/* Scraped Author Badge */}
-          <div className="absolute top-6 left-6 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-xl">
-            <div className="w-6 h-6 rounded-full bg-rost-terracotta flex items-center justify-center">
-              <Instagram className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-xs font-bold tracking-tight">{recipe.authorHandle}</span>
+          {/* Editorial Source Badge */}
+          <div className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 rounded-full bg-rost-earth/90 backdrop-blur-md border border-white/10 text-white shadow-xl">
+            <Globe className="w-3.5 h-3.5 text-rost-beige" />
+            <span className="text-xs font-black tracking-tight uppercase">{recipe.sourceName}</span>
           </div>
           <div className="absolute bottom-6 left-6 right-6">
             <Badge className="bg-rost-terracotta hover:bg-rost-terracotta text-white border-none mb-3 px-3 py-1 text-[10px] font-black uppercase tracking-widest shadow-lg">

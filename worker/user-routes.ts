@@ -8,21 +8,19 @@ interface RostEnv extends Env {
   SPOONACULAR_API_KEY?: string;
 }
 export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
-  // SIMULATED INSTAGRAM SCRAPER ENGINE
+  // SIMULATED EDITORIAL SCRAPER ENGINE
   const ScraperEngine = {
     async getScrapedRecipes(): Promise<Recipe[]> {
-      // In a real world, this would call a headless browser or a scraping service
-      // Here we simulate the return of high-quality, curated "scraped" content
+      // High-quality, curated editorial content
       return [...MOCK_RECIPES];
     },
-    async enrichWithSocialMetadata(recipe: Partial<Recipe>): Promise<Recipe> {
-      // Logic to ensure every recipe has the "scraped" feel
+    async enrichWithEditorialMetadata(recipe: Partial<Recipe>): Promise<Recipe> {
       return {
         ...recipe,
-        authorHandle: recipe.authorHandle || "@discovery.bot",
-        instagramUrl: recipe.instagramUrl || `https://instagram.com/reels/${recipe.id}`,
+        sourceName: recipe.sourceName || "Editorial Selection",
+        sourceUrl: recipe.sourceUrl || `https://rost.kitchen/recipes/${recipe.id}`,
         servings: recipe.servings || "2-4 servings",
-        notes: recipe.notes || "Chef's tip: Always season as you go!"
+        notes: recipe.notes || "Chef's tip: Balance the acidity with a touch more salt if using older spices."
       } as Recipe;
     }
   };
@@ -48,24 +46,24 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     description: (r.summary || "").replace(/<[^>]*>?/gm, ''),
     imageUrl: r.image || "https://images.unsplash.com/photo-1495195129352-aec325b55b65?auto=format&fit=crop&w=800&q=80",
     ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
-    instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Prepare as directed."],
+    instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Follow standard preparation techniques."],
     category: r.dishTypes?.[0] || "Main",
     cuisine: r.cuisines?.[0] || "Global",
     cookingTime: `${r.readyInMinutes || 30} mins`,
     difficulty: (r.readyInMinutes || 30) < 30 ? 'easy' : 'medium',
-    authorHandle: `@spoonacular_finds`,
-    instagramUrl: `https://instagram.com/explore/tags/cooking`,
+    sourceName: `Spoonacular Editorial`,
+    sourceUrl: r.sourceUrl || `https://spoonacular.com/recipes/${r.id}`,
     servings: `${r.servings || 2} servings`,
-    notes: "Imported via secondary metadata enrichment."
+    notes: "Imported via editorial enrichment pipeline."
   });
   app.get('/api/recipes', async (c) => {
     try {
       const userId = c.req.query('userId') || 'u1';
       const pref = await UserPreferenceEntity.getForUser(c.env, userId);
       const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
-      // PRIMARY SOURCE: Scraper Engine (High Quality Curated)
+      // PRIMARY SOURCE: Editorial Scraper Engine
       const scraped = await ScraperEngine.getScrapedRecipes();
-      // SECONDARY SOURCE: Fallback to Spoonacular if deck needs more volume
+      // SECONDARY SOURCE: Fallback to Spoonacular
       let fallbacks: Recipe[] = [];
       if (scraped.length < 10) {
         const spoonData = await fetchFromSpoonacular(c.env, "complexSearch", {
@@ -85,14 +83,11 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   });
   app.get('/api/recipes/:id', async (c) => {
     const id = c.req.param('id');
-    // Check local store first
     const inst = new RecipeEntity(c.env, id);
     if (await inst.exists()) return ok(c, await inst.getState());
-    // Check scraped cache
     const scraped = await ScraperEngine.getScrapedRecipes();
     const found = scraped.find(r => r.id === id);
     if (found) return ok(c, found);
-    // Fallback to API
     if (/^\d+$/.test(id)) {
       const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
       if (r) return ok(c, mapSpoonToRost(r));
@@ -102,7 +97,6 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   app.get('/api/saved-recipes', async (c) => {
     const userId = c.req.query('userId') || 'u1';
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
-    // Fetch detailed objects for all liked IDs
     const results = await Promise.all(pref.likedRecipeIds.map(async (id) => {
       const inst = new RecipeEntity(c.env, id);
       if (await inst.exists()) return await inst.getState();

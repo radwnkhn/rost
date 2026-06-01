@@ -9,7 +9,7 @@ import {
   Utensils,
   CheckCircle2,
   Loader2,
-  Instagram,
+  Globe,
   ExternalLink,
   MessageSquareQuote
 } from 'lucide-react';
@@ -90,19 +90,18 @@ export default function RecipeDetailPage() {
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="space-y-4 flex-1">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-rost-terracotta/10 text-rost-terracotta">
-                  <Instagram className="w-5 h-5" />
+                <div className="p-2 rounded-full bg-rost-olive/10 text-rost-olive">
+                  <Globe className="w-5 h-5" />
                 </div>
-                <span className="text-lg font-black text-rost-earth tracking-tight">{recipe.authorHandle}</span>
-                <Button variant="outline" size="sm" className="rounded-full h-8 px-4 text-xs font-bold border-rost-terracotta text-rost-terracotta hover:bg-rost-terracotta hover:text-white">Follow</Button>
+                <span className="text-lg font-black text-rost-earth tracking-tight uppercase">{recipe.sourceName}</span>
               </div>
               <h1 className="text-4xl md:text-6xl font-display font-black text-foreground tracking-tighter leading-tight">{recipe.title}</h1>
               <p className="text-xl text-muted-foreground font-medium italic">"{recipe.description}"</p>
             </div>
             <div className="flex-shrink-0">
               <Button asChild className="btn-rost-terracotta rounded-full h-12 px-6 font-bold">
-                <a href={recipe.instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                  View Original Post <ExternalLink className="w-4 h-4" />
+                <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                  View Original Recipe <ExternalLink className="w-4 h-4" />
                 </a>
               </Button>
             </div>
@@ -149,7 +148,7 @@ export default function RecipeDetailPage() {
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-125 transition-transform">
                     <MessageSquareQuote className="w-12 h-12" />
                   </div>
-                  <h4 className="text-xs font-black uppercase tracking-widest text-rost-clay mb-3">Scraper's Insight</h4>
+                  <h4 className="text-xs font-black uppercase tracking-widest text-rost-clay mb-3">Editorial Note</h4>
                   <p className="text-rost-earth font-medium leading-relaxed italic">{recipe.notes}</p>
                 </div>
               )}
