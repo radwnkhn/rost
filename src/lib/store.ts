@@ -14,7 +14,7 @@ const DEFAULT_FILTERS: RecipeFilters = {
   cuisine: [],
   category: [],
   diet: [],
-  maxTime: 60,
+  maxTime: 120,
 };
 export const usePlatePalateStore = create<RostState>()(
   persist(
@@ -28,7 +28,7 @@ export const usePlatePalateStore = create<RostState>()(
         set((state) => {
           const validatedFilters = { ...newFilters };
           if (typeof validatedFilters.maxTime === 'number') {
-            validatedFilters.maxTime = Math.max(5, Math.min(180, validatedFilters.maxTime));
+            validatedFilters.maxTime = Math.max(5, Math.min(120, validatedFilters.maxTime));
           }
           return {
             filters: { ...state.filters, ...validatedFilters }
@@ -39,7 +39,7 @@ export const usePlatePalateStore = create<RostState>()(
       }),
     }),
     {
-      name: 'rost-final-v3', // Unique key to prevent legacy hydration issues
+      name: 'rost-final-v4',
     }
   )
 );

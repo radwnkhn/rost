@@ -18,7 +18,6 @@ export function HomePage() {
   const filters = usePlatePalateStore(s => s.filters);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [exitDirection, setExitDirection] = useState(0);
-  // RESET LOGIC: Ensure deck starts from beginning when discovery parameters change
   useEffect(() => {
     setCurrentIndex(0);
     setExitDirection(0);
@@ -57,7 +56,7 @@ export function HomePage() {
       toast.success(`Savouring ${currentRecipe.title}!`, {
         icon: <Heart className="w-4 h-4 fill-rost-terracotta text-rost-terracotta" />
       });
-      setCurrentIndex(prev => prev + 1);
+      setTimeout(() => setCurrentIndex(prev => prev + 1), 50);
     }
   }, [currentRecipe, swipeMutation]);
   const handleSkip = useCallback(() => {
@@ -67,7 +66,7 @@ export function HomePage() {
       toast("Passed on that one", {
         icon: <X className="w-4 h-4 text-rost-clay" />
       });
-      setCurrentIndex(prev => prev + 1);
+      setTimeout(() => setCurrentIndex(prev => prev + 1), 50);
     }
   }, [currentRecipe, swipeMutation]);
   const handleReset = async () => {
@@ -77,7 +76,6 @@ export function HomePage() {
     refetch();
     toast.info("Discovery deck refreshed!");
   };
-  // Hotkeys are stable and depend on the presence of a recipe to trigger actions
   useHotkeys('right', handleLike, { enabled: !!currentRecipe }, [handleLike]);
   useHotkeys('left', handleSkip, { enabled: !!currentRecipe }, [handleSkip]);
   return (
@@ -85,9 +83,9 @@ export function HomePage() {
       <Header />
       <main className="flex-1 relative flex items-center justify-center p-4 md:p-8">
         <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-center h-full">
-          <div className="mb-8 text-center animate-fade-in">
-            <h2 className="text-lg font-bold text-rost-olive/80 flex items-center gap-2 justify-center tracking-tight">
-              <Sparkles className="w-4 h-4 text-rost-terracotta" /> Find your next meal with Rost
+          <div className="mb-4 text-center animate-fade-in">
+            <h2 className="text-sm font-bold text-rost-olive/80 flex items-center gap-2 justify-center tracking-tight uppercase">
+              <Sparkles className="w-4 h-4 text-rost-terracotta" /> Personalized Curation
             </h2>
           </div>
           {isLoading ? (
@@ -101,8 +99,8 @@ export function HomePage() {
           ) : error ? (
             <div className="text-center space-y-6 max-w-sm p-12 bg-card rounded-4xl border border-border shadow-soft">
               <p className="text-rost-clay font-bold text-xl">Service Interrupted</p>
-              <p className="text-muted-foreground">We're having trouble connecting to the pantry. Try refreshing or check your connection.</p>
-              <Button variant="outline" className="rounded-full border-rost-terracotta text-rost-terracotta hover:bg-rost-terracotta/10 px-8 h-12 font-bold" onClick={handleReset}>Try Again</Button>
+              <p className="text-muted-foreground">The pantry is temporarily closed. Please try again in a moment.</p>
+              <Button variant="outline" className="rounded-full border-rost-terracotta text-rost-terracotta hover:bg-rost-terracotta/10 px-8 h-12 font-bold" onClick={handleReset}>Retry</Button>
             </div>
           ) : (
             <div className="relative w-full max-w-md aspect-[4/5] flex items-center justify-center">
@@ -136,9 +134,9 @@ export function HomePage() {
                     <div className="w-20 h-20 bg-rost-beige/30 rounded-full flex items-center justify-center mx-auto mb-4">
                       <RefreshCcw className="w-10 h-10 text-rost-olive" />
                     </div>
-                    <h3 className="text-3xl font-display font-black text-rost-earth tracking-tighter">Deck Cleared</h3>
-                    <p className="text-muted-foreground text-lg leading-snug font-medium">
-                      Try adjusting your filters if you're not finding what you're looking for!
+                    <h3 className="text-3xl font-display font-black text-rost-earth tracking-tighter">End of Deck</h3>
+                    <p className="text-muted-foreground text-lg leading-snug font-medium italic">
+                      "A quiet kitchen is a sign of a recipe well-found."
                     </p>
                     <Button
                       size="lg"
@@ -157,15 +155,15 @@ export function HomePage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="mt-12 text-xs text-rost-earth/40 hidden md:flex items-center gap-12 font-black uppercase tracking-widest"
+              className="mt-8 text-xs text-rost-earth/40 hidden md:flex items-center gap-12 font-black uppercase tracking-widest"
             >
               <div className="flex items-center gap-2 group">
-                <span className="p-1 rounded-lg border border-border group-hover:bg-rost-clay group-hover:text-white transition-colors">←</span>
+                <span className="p-1 px-2 rounded-lg border border-border group-hover:bg-rost-clay group-hover:text-white transition-colors cursor-default">Left Arrow</span>
                 <span>Pass</span>
               </div>
               <div className="flex items-center gap-2 group">
                 <span>Savour</span>
-                <span className="p-1 rounded-lg border border-border group-hover:bg-rost-terracotta group-hover:text-white transition-colors">→</span>
+                <span className="p-1 px-2 rounded-lg border border-border group-hover:bg-rost-terracotta group-hover:text-white transition-colors cursor-default">Right Arrow</span>
               </div>
             </motion.div>
           )}

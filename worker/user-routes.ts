@@ -8,21 +8,18 @@ interface RostEnv extends Env {
   SPOONACULAR_API_KEY?: string;
 }
 export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
-  // SIMULATED EDITORIAL SCRAPER ENGINE
   const ScraperEngine = {
     async getScrapedRecipes(): Promise<Recipe[]> {
-      // High-quality, curated editorial content
       return [...MOCK_RECIPES];
-    },
-    async enrichWithEditorialMetadata(recipe: Partial<Recipe>): Promise<Recipe> {
-      return {
-        ...recipe,
-        sourceName: recipe.sourceName || "Editorial Selection",
-        sourceUrl: recipe.sourceUrl || `https://rost.kitchen/recipes/${recipe.id}`,
-        servings: recipe.servings || "2-4 servings",
-        notes: recipe.notes || "Chef's tip: Balance the acidity with a touch more salt if using older spices."
-      } as Recipe;
     }
+  };
+  const passesFilters = (recipe: Recipe, filters: { cuisines: string[], categories: string[], diets: string[], maxTime: number }) => {
+    if (filters.cuisines.length > 0 && !filters.cuisines.some(c => recipe.cuisine.toLowerCase().includes(c.toLowerCase()))) return false;
+    if (filters.categories.length > 0 && !filters.categories.some(c => recipe.category.toLowerCase().includes(c.toLowerCase()))) return false;
+    const timeMatch = recipe.cookingTime.match(/(\d+)/);
+    const mins = timeMatch ? parseInt(timeMatch[1], 10) : 0;
+    if (mins > filters.maxTime) return false;
+    return true;
   };
   const fetchFromSpoonacular = async (env: RostEnv, endpoint: string, params: Record<string, string> = {}) => {
     const apiKey = env.SPOONACULAR_API_KEY;
@@ -51,7 +48,7 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     cuisine: r.cuisines?.[0] || "Global",
     cookingTime: `${r.readyInMinutes || 30} mins`,
     difficulty: (r.readyInMinutes || 30) < 30 ? 'easy' : 'medium',
-    sourceName: `Spoonacular Editorial`,
+    sourceName: r.sourceName || "Spoonacular Editorial",
     sourceUrl: r.sourceUrl || `https://spoonacular.com/recipes/${r.id}`,
     servings: `${r.servings || 2} servings`,
     notes: "Imported via editorial enrichment pipeline."
@@ -59,25 +56,40 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   app.get('/api/recipes', async (c) => {
     try {
       const userId = c.req.query('userId') || 'u1';
+      const cuisineParam = c.req.query('cuisine') || '';
+      const typeParam = c.req.query('type') || '';
+      const dietParam = c.req.query('diet') || '';
+      const maxTime = parseInt(c.req.query('maxTime') || '120', 10);
+      const filterConfig = {
+        cuisines: cuisineParam ? cuisineParam.split(',') : [],
+        categories: typeParam ? typeParam.split(',') : [],
+        diets: dietParam ? dietParam.split(',') : [],
+        maxTime
+      };
       const pref = await UserPreferenceEntity.getForUser(c.env, userId);
       const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
-      // PRIMARY SOURCE: Editorial Scraper Engine
       const scraped = await ScraperEngine.getScrapedRecipes();
-      // SECONDARY SOURCE: Fallback to Spoonacular
+      const filteredScraped = scraped.filter(r => !swipedIds.has(r.id) && passesFilters(r, filterConfig));
       let fallbacks: Recipe[] = [];
-      if (scraped.length < 10) {
+      if (filteredScraped.length < 5) {
         const spoonData = await fetchFromSpoonacular(c.env, "complexSearch", {
-          number: "10",
+          number: "15",
           addRecipeInformation: "true",
-          cuisine: c.req.query('cuisine') || "",
-          type: c.req.query('type') || "",
+          cuisine: cuisineParam,
+          type: typeParam,
+          diet: dietParam,
+          maxReadyTime: String(maxTime)
         }) as any;
-        if (spoonData?.results) fallbacks = spoonData.results.map(mapSpoonToRost);
+        if (spoonData?.results) {
+          fallbacks = spoonData.results
+            .map(mapSpoonToRost)
+            .filter((r: Recipe) => !swipedIds.has(r.id));
+        }
       }
-      const all = [...scraped, ...fallbacks];
-      const filtered = all.filter(r => !swipedIds.has(r.id));
-      return ok(c, filtered.sort(() => Math.random() - 0.5));
+      const all = [...filteredScraped, ...fallbacks];
+      return ok(c, all.sort(() => Math.random() - 0.5));
     } catch (err) {
+      console.error(err);
       return bad(c, "Failed to load discovery deck");
     }
   });
@@ -97,10 +109,10 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   app.get('/api/saved-recipes', async (c) => {
     const userId = c.req.query('userId') || 'u1';
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
+    const scraped = await ScraperEngine.getScrapedRecipes();
     const results = await Promise.all(pref.likedRecipeIds.map(async (id) => {
       const inst = new RecipeEntity(c.env, id);
       if (await inst.exists()) return await inst.getState();
-      const scraped = await ScraperEngine.getScrapedRecipes();
       const s = scraped.find(r => r.id === id);
       if (s) return s;
       if (/^\d+$/.test(id)) {
