@@ -33,69 +33,55 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     if (!html) return "";
     return html.replace(/<[^>]*>?/gm, '');
   };
+  const mapSpoonRecipe = (r: any): Recipe => ({
+    id: String(r.id),
+    title: r.title,
+    description: stripHtml(r.summary || r.title),
+    imageUrl: r.image,
+    ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
+    instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Refer to original recipe details."],
+    category: r.dishTypes?.[0] || "General",
+    cuisine: r.cuisines?.[0] || "International",
+    cookingTime: `${r.readyInMinutes} mins`,
+    difficulty: r.readyInMinutes < 20 ? 'easy' : r.readyInMinutes < 45 ? 'medium' : 'hard'
+  });
   app.get('/api/recipes', async (c) => {
     await RecipeEntity.ensureSeed(c.env);
     const userId = c.req.query('userId') || 'u1';
-    const cuisine = c.req.query('cuisine');
-    const type = c.req.query('category');
+    const cuisine = c.req.query('cuisine'); // comma separated
+    const type = c.req.query('type'); // comma separated
+    const diet = c.req.query('diet'); // comma separated
+    const maxTime = c.req.query('maxTime');
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
     const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
-    // Randomize results by using a random offset
-    const randomOffset = Math.floor(Math.random() * 500);
+    const randomOffset = Math.floor(Math.random() * 100);
     const spoonData = await fetchFromSpoonacular(c.env, "complexSearch", {
-      number: "25",
+      number: "30",
       offset: String(randomOffset),
       sort: "random",
       addRecipeInformation: "true",
       fillIngredients: "true",
       cuisine: cuisine || "",
       type: type || "",
+      diet: diet || "",
+      maxReadyTime: maxTime || "",
     }) as any;
     let recipes: Recipe[] = [];
     if (spoonData?.results && spoonData.results.length > 0) {
-      recipes = spoonData.results.map((r: any) => ({
-        id: String(r.id),
-        title: r.title,
-        description: stripHtml(r.summary || r.title),
-        imageUrl: r.image,
-        ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
-        instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Refer to original recipe details."],
-        category: r.dishTypes?.[0] || "General",
-        cuisine: r.cuisines?.[0] || "International",
-        cookingTime: `${r.readyInMinutes} mins`,
-        difficulty: r.readyInMinutes < 20 ? 'easy' : r.readyInMinutes < 45 ? 'medium' : 'hard'
-      }));
+      recipes = spoonData.results.map(mapSpoonRecipe);
     } else {
-      // Fallback to seeded mock data if API fails or key is missing
       const { items } = await RecipeEntity.list(c.env, null, 100);
       recipes = items;
     }
-    // Filter out already swiped recipes
     const filtered = recipes.filter(r => !swipedIds.has(r.id));
-    // If we've filtered out too many, provide a shuffled slice to ensure some variety
     const finalSelection = filtered.sort(() => Math.random() - 0.5);
     return ok(c, finalSelection);
   });
   app.get('/api/recipes/:id', async (c) => {
     const id = c.req.param('id');
-    // Check if it's a Spoonacular ID (numeric) or a mock ID
     if (!isNaN(Number(id))) {
       const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
-      if (r) {
-        const recipe: Recipe = {
-          id: String(r.id),
-          title: r.title,
-          description: stripHtml(r.summary || ""),
-          imageUrl: r.image,
-          ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
-          instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || ["Cook as per general directions."],
-          category: r.dishTypes?.[0] || "General",
-          cuisine: r.cuisines?.[0] || "International",
-          cookingTime: `${r.readyInMinutes} mins`,
-          difficulty: r.readyInMinutes < 20 ? 'easy' : r.readyInMinutes < 45 ? 'medium' : 'hard'
-        };
-        return ok(c, recipe);
-      }
+      if (r) return ok(c, mapSpoonRecipe(r));
     }
     const recipeInst = new RecipeEntity(c.env, id);
     if (!await recipeInst.exists()) return notFound(c, 'Recipe not found');
@@ -104,31 +90,25 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
   app.get('/api/saved-recipes', async (c) => {
     const userId = c.req.query('userId') || 'u1';
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
-    const recipes = await Promise.all(
-      pref.likedRecipeIds.map(async (id) => {
-        // Try local storage first
+    const spoonIds = pref.likedRecipeIds.filter(id => !isNaN(Number(id)));
+    const mockIds = pref.likedRecipeIds.filter(id => isNaN(Number(id)));
+    const mockRecipes = await Promise.all(
+      mockIds.map(async (id) => {
         const inst = new RecipeEntity(c.env, id);
-        if (await inst.exists()) return await inst.getState();
-        // Try external API if it looks like an external ID
-        if (!isNaN(Number(id))) {
-          const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
-          if (r) return {
-            id: String(r.id),
-            title: r.title,
-            description: stripHtml(r.summary || ""),
-            imageUrl: r.image,
-            ingredients: r.extendedIngredients?.map((i: any) => i.original) || [],
-            instructions: r.analyzedInstructions?.[0]?.steps?.map((s: any) => s.step) || [],
-            category: r.dishTypes?.[0] || "General",
-            cuisine: r.cuisines?.[0] || "International",
-            cookingTime: `${r.readyInMinutes} mins`,
-            difficulty: 'medium'
-          } as Recipe;
-        }
-        return null;
+        return (await inst.exists()) ? await inst.getState() : null;
       })
     );
-    return ok(c, recipes.filter((r): r is Recipe => r !== null));
+    let spoonRecipes: Recipe[] = [];
+    if (spoonIds.length > 0) {
+      const bulkData = await fetchFromSpoonacular(c.env, "informationBulk", {
+        ids: spoonIds.join(','),
+      }) as any[];
+      if (bulkData && Array.isArray(bulkData)) {
+        spoonRecipes = bulkData.map(mapSpoonRecipe);
+      }
+    }
+    const all = [...mockRecipes.filter(r => r !== null), ...spoonRecipes];
+    return ok(c, all);
   });
   app.post('/api/recipes/:id/action', async (c) => {
     const id = c.req.param('id');

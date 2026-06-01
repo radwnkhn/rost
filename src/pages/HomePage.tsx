@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { Sparkles, RefreshCcw } from 'lucide-react';
@@ -7,7 +7,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Header } from '@/components/Header';
 import { RecipeCard } from '@/components/RecipeCard';
 import { Button } from '@/components/ui/button';
-import { Toaster, toast } from '@/components/ui/sonner';
+import { Toaster, toast } from 'sonner';
 import { api } from '@/lib/api-client';
 import { Recipe } from '@shared/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,12 +15,22 @@ import { usePlatePalateStore } from '@/lib/store';
 export function HomePage() {
   const queryClient = useQueryClient();
   const userId = usePlatePalateStore(s => s.userId);
+  const filters = usePlatePalateStore(s => s.filters);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [exitDirection, setExitDirection] = useState(0);
+  const queryParams = useMemo(() => {
+    const params = new URLSearchParams();
+    params.append('userId', userId);
+    if (filters.cuisine.length > 0) params.append('cuisine', filters.cuisine.join(','));
+    if (filters.category.length > 0) params.append('type', filters.category.join(','));
+    if (filters.diet.length > 0) params.append('diet', filters.diet.join(','));
+    params.append('maxTime', String(filters.maxTime));
+    return params.toString();
+  }, [userId, filters]);
   const { data: recipes, isLoading, error } = useQuery({
-    queryKey: ['recipes', 'discovery'],
-    queryFn: () => api<Recipe[]>(`/api/recipes?userId=${userId}`),
-    staleTime: 0,
+    queryKey: ['recipes', 'discovery', userId, filters],
+    queryFn: () => api<Recipe[]>(`/api/recipes?${queryParams}`),
+    staleTime: 60000,
   });
   const swipeMutation = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'like' | 'dislike' }) =>
@@ -30,7 +40,7 @@ export function HomePage() {
       }),
     onSuccess: (_, variables) => {
       if (variables.action === 'like') {
-        queryClient.invalidateQueries({ queryKey: ['saved-recipes'] });
+        queryClient.invalidateQueries({ queryKey: ['saved-recipes', userId] });
       }
     },
   });
@@ -55,7 +65,7 @@ export function HomePage() {
   const handleReset = () => {
     setCurrentIndex(0);
     setExitDirection(0);
-    queryClient.invalidateQueries({ queryKey: ['recipes'] });
+    queryClient.invalidateQueries({ queryKey: ['recipes', 'discovery'] });
     toast.info("Discovery deck refreshed with Rost!");
   };
   useHotkeys('right', handleLike, [handleLike]);
@@ -81,7 +91,7 @@ export function HomePage() {
           ) : error ? (
             <div className="text-center space-y-4">
               <p className="text-rost-clay font-semibold">Failed to load fresh recipes</p>
-              <Button variant="outline" className="rounded-full border-rost-terracotta text-rost-terracotta" onClick={() => queryClient.invalidateQueries({ queryKey: ['recipes'] })}>Try Again</Button>
+              <Button variant="outline" className="rounded-full border-rost-terracotta text-rost-terracotta" onClick={handleReset}>Try Again</Button>
             </div>
           ) : (
             <div className="relative w-full max-w-md aspect-[4/5] flex items-center justify-center">
@@ -91,9 +101,9 @@ export function HomePage() {
                     key={currentRecipe.id}
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    exit={{ 
-                      x: exitDirection * 500, 
-                      opacity: 0, 
+                    exit={{
+                      x: exitDirection * 500,
+                      opacity: 0,
                       rotate: exitDirection * 45,
                       transition: { duration: 0.4, ease: "easeIn" }
                     }}

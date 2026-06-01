@@ -27,10 +27,10 @@ export interface UserPreference {
   dislikedRecipeIds: string[];
 }
 export interface RecipeFilters {
-  cuisine?: string[];
-  category?: string[];
-  maxTime?: number;
-  difficulty?: Difficulty[];
+  cuisine: string[];
+  category: string[];
+  diet: string[];
+  maxTime: number;
 }
 export interface Chat {
   id: string;

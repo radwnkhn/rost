@@ -13,9 +13,10 @@ export function Header() {
   const location = useLocation();
   const userId = usePlatePalateStore((s) => s.userId);
   const { data: savedRecipes } = useQuery({
-    queryKey: ['saved-recipes'],
+    queryKey: ['saved-recipes', userId],
     queryFn: () => api<Recipe[]>(`/api/saved-recipes?userId=${userId}`),
     staleTime: 30000,
+    enabled: !!userId,
   });
   const count = savedRecipes?.length || 0;
   const isSavedActive = location.pathname === '/saved';
