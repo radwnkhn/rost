@@ -3,65 +3,65 @@
 @tailwind utilities;
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --primary: 30 80% 50%;
-    --primary-foreground: 30 10% 98%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --border: 0 0% 89.8%;
-    --ring: 30 80% 50%;
+    --background: 40 30% 98%;
+    --foreground: 25 30% 15%;
+    --primary: 15 60% 50%;
+    --primary-foreground: 15 10% 98%;
+    --muted: 40 20% 94%;
+    --muted-foreground: 25 10% 40%;
+    --border: 40 10% 88%;
+    --ring: 15 60% 50%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 25 30% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 70% 55%;
+    --popover-foreground: 25 30% 15%;
+    --secondary: 80 20% 92%;
+    --secondary-foreground: 80 30% 20%;
+    --accent: 15 60% 96%;
+    --accent-foreground: 15 60% 50%;
+    --destructive: 25 40% 45%;
     --destructive-foreground: 0 0% 98%;
-    --input: 0 0% 89.8%;
+    --input: 40 10% 88%;
     --radius: 1rem;
-    --primary-orange: 30 80% 50%;
-    --success-green: 120 60% 40%;
-    --destructive-red: 0 70% 55%;
-    --subtle-grey: 210 10% 90%;
+    --rost-terracotta: 15 60% 50%;
+    --rost-olive: 80 30% 40%;
+    --rost-clay: 25 40% 45%;
+    --rost-beige: 40 20% 90%;
   }
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --primary: 30 80% 50%;
-    --primary-foreground: 30 10% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --border: 0 0% 14.9%;
-    --ring: 30 80% 50%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 25 30% 10%;
+    --foreground: 40 30% 94%;
+    --primary: 15 60% 50%;
+    --primary-foreground: 15 10% 98%;
+    --muted: 25 30% 15%;
+    --muted-foreground: 40 10% 70%;
+    --border: 25 30% 18%;
+    --ring: 15 60% 50%;
+    --card: 25 30% 12%;
+    --card-foreground: 40 30% 94%;
+    --popover: 25 30% 12%;
+    --popover-foreground: 40 30% 94%;
+    --secondary: 80 10% 18%;
+    --secondary-foreground: 80 30% 80%;
+    --accent: 15 60% 20%;
+    --accent-foreground: 15 60% 90%;
+    --destructive: 25 40% 45%;
     --destructive-foreground: 0 0% 98%;
-    --input: 0 0% 14.9%;
+    --input: 25 30% 18%;
   }
 }
 @layer components {
-  .btn-primary-orange {
-    @apply bg-primary-orange text-primary-orange-foreground hover:bg-primary-orange/90 shadow-button-glow transition-all active:scale-95;
+  .btn-rost-terracotta {
+    @apply bg-rost-terracotta text-rost-terracotta-foreground hover:brightness-110 shadow-button-glow transition-all active:scale-95;
   }
-  .btn-success-green {
-    @apply bg-success-green text-success-green-foreground hover:bg-success-green/90 transition-all active:scale-95;
+  .btn-rost-olive {
+    @apply bg-rost-olive text-rost-olive-foreground hover:brightness-110 transition-all active:scale-95;
   }
-  .btn-destructive-red {
-    @apply bg-destructive-red text-destructive-red-foreground hover:bg-destructive-red/90 transition-all active:scale-95;
+  .btn-rost-clay {
+    @apply bg-rost-clay text-rost-clay-foreground hover:brightness-110 transition-all active:scale-95;
   }
-  .text-gradient-primary-orange {
+  .text-rost-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, hsl(30 80% 50%), hsl(15 80% 45%));
+    background-image: linear-gradient(135deg, hsl(15 60% 50%), hsl(25 40% 30%));
   }
 }

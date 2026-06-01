@@ -43,21 +43,25 @@ export default {
   				DEFAULT: 'hsl(var(--primary))',
   				foreground: 'hsl(var(--primary-foreground))'
   			},
-        'primary-orange': {
-          DEFAULT: 'hsl(30 80% 50%)',
-          foreground: 'hsl(30 10% 98%)',
+        'rost-terracotta': {
+          DEFAULT: 'hsl(15 60% 50%)',
+          foreground: 'hsl(15 10% 98%)',
         },
-        'success-green': {
-          DEFAULT: 'hsl(120 60% 40%)',
-          foreground: 'hsl(120 10% 98%)',
+        'rost-olive': {
+          DEFAULT: 'hsl(80 30% 40%)',
+          foreground: 'hsl(80 10% 98%)',
         },
-        'destructive-red': {
-          DEFAULT: 'hsl(0 70% 55%)',
-          foreground: 'hsl(0 10% 98%)',
+        'rost-clay': {
+          DEFAULT: 'hsl(25 40% 45%)',
+          foreground: 'hsl(25 10% 98%)',
         },
-        'subtle-grey': {
-          DEFAULT: 'hsl(210 10% 90%)',
-          foreground: 'hsl(210 10% 20%)',
+        'rost-beige': {
+          DEFAULT: 'hsl(40 20% 90%)',
+          foreground: 'hsl(40 10% 20%)',
+        },
+        'rost-earth': {
+          DEFAULT: 'hsl(25 30% 20%)',
+          foreground: 'hsl(25 10% 98%)',
         },
   			border: 'hsl(var(--border))',
   			ring: 'hsl(var(--ring))',
@@ -94,13 +98,13 @@ export default {
   			}
   		},
   		boxShadow: {
-  			soft: '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-  			glow: '0 0 20px -5px rgba(99, 102, 241, 0.4)',
-  			'glow-lg': '0 0 40px -10px rgba(99, 102, 241, 0.3)',
+  			soft: '0 2px 15px -3px rgba(0, 0, 0, 0.05), 0 10px 20px -2px rgba(0, 0, 0, 0.03)',
+  			glow: '0 0 20px -5px hsl(15 60% 50% / 0.2)',
+  			'glow-lg': '0 0 40px -10px hsl(15 60% 50% / 0.15)',
   			primary: '0 0 20px -5px hsl(var(--primary) / 0.4)',
-        'button-glow': '0 4px 14px 0 rgba(243, 128, 32, 0.39)',
-        'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-  			glass: '0 8px 32px 0 rgba(31, 38, 135, 0.37)'
+        'button-glow': '0 4px 14px 0 rgba(139, 69, 19, 0.2)',
+        'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)',
+  			glass: '0 8px 32px 0 rgba(0, 0, 0, 0.05)'
   		},
   		keyframes: {
   			'fade-in': {
