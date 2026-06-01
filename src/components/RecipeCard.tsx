@@ -3,6 +3,7 @@ import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { Clock, ChefHat, Heart, X } from 'lucide-react';
 import { Recipe } from '@shared/types';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 interface RecipeCardProps {
   recipe: Recipe;
   onLike: () => void;
@@ -10,14 +11,17 @@ interface RecipeCardProps {
 }
 export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-200, 200], [-20, 20]);
-  const opacity = useTransform(x, [-250, -150, 0, 150, 250], [0, 1, 1, 1, 0]);
-  const likeOpacity = useTransform(x, [50, 150], [0, 1]);
-  const skipOpacity = useTransform(x, [-150, -50], [1, 0]);
+  const rotate = useTransform(x, [-200, 200], [-25, 25]);
+  const opacity = useTransform(x, [-300, -200, 0, 200, 300], [0, 1, 1, 1, 0]);
+  // Refined threshold for early visual feedback
+  const likeOpacity = useTransform(x, [20, 100], [0, 1]);
+  const skipOpacity = useTransform(x, [-100, -20], [1, 0]);
+  const likeScale = useTransform(x, [0, 150], [0.8, 1.1]);
+  const skipScale = useTransform(x, [-150, 0], [1.1, 0.8]);
   const handleDragEnd = (_: any, info: any) => {
-    if (info.offset.x > 120) {
+    if (info.offset.x > 100) {
       onLike();
-    } else if (info.offset.x < -120) {
+    } else if (info.offset.x < -100) {
       onSkip();
     }
   };
@@ -30,43 +34,45 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
       whileTap={{ scale: 0.98 }}
       className="relative h-full w-full max-w-sm sm:max-w-md cursor-grab active:cursor-grabbing select-none"
     >
-      {/* Action Overlays */}
+      {/* Savour Overlay (Right) */}
       <motion.div
-        style={{ opacity: likeOpacity }}
-        className="absolute top-12 right-10 z-30 border-4 border-rost-beige px-6 py-2 rounded-2xl text-rost-beige font-black text-4xl rotate-12 bg-rost-earth/20 backdrop-blur-md shadow-lg drop-shadow-md"
+        style={{ opacity: likeOpacity, scale: likeScale }}
+        className="overlay-label-savour"
       >
         SAVOUR
       </motion.div>
+      {/* Pass Overlay (Left) */}
       <motion.div
-        style={{ opacity: skipOpacity }}
-        className="absolute top-12 left-10 z-30 border-4 border-rost-beige px-6 py-2 rounded-2xl text-rost-beige font-black text-4xl -rotate-12 bg-rost-earth/20 backdrop-blur-md shadow-lg drop-shadow-md"
+        style={{ opacity: skipOpacity, scale: skipScale }}
+        className="overlay-label-pass"
       >
         PASS
       </motion.div>
       <div className="h-full w-full bg-card rounded-4xl overflow-hidden shadow-2xl border border-border flex flex-col group">
         {/* Image Section */}
-        <div className="relative h-[68%] w-full overflow-hidden">
+        <div className="relative h-[65%] w-full overflow-hidden">
           <img
             src={recipe.imageUrl}
             alt={recipe.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            loading="lazy"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-rost-earth via-transparent to-transparent opacity-90" />
+          <div className="absolute inset-0 bg-gradient-to-t from-rost-earth/90 via-transparent to-transparent opacity-80" />
           <div className="absolute bottom-6 left-6 right-6">
-            <Badge className="bg-rost-terracotta hover:bg-rost-terracotta text-white border-none mb-3 px-3 py-1 text-xs font-bold uppercase tracking-wider">
+            <Badge className="bg-rost-terracotta hover:bg-rost-terracotta text-white border-none mb-3 px-3 py-1 text-xs font-bold uppercase tracking-wider shadow-lg">
               {recipe.category}
             </Badge>
-            <h2 className="text-3xl font-display font-black text-white leading-none tracking-tighter">
+            <h2 className="text-3xl font-display font-black text-white leading-none tracking-tighter drop-shadow-md">
               {recipe.title}
             </h2>
           </div>
         </div>
         {/* Info Section */}
         <div className="flex-1 p-6 flex flex-col justify-between bg-card">
-          <p className="text-muted-foreground line-clamp-2 text-base leading-snug">
+          <p className="text-muted-foreground line-clamp-2 text-base leading-snug font-medium">
             {recipe.description}
           </p>
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-rost-earth/40 pt-4 border-t border-border">
+          <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground pt-4 border-t border-border">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-rost-terracotta" />
               <span>{recipe.cookingTime}</span>
@@ -79,7 +85,7 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
           <div className="flex gap-4 pt-6">
             <button
               onClick={(e) => { e.stopPropagation(); onSkip(); }}
-              className="flex-1 h-14 rounded-2xl bg-rost-beige/30 hover:bg-rost-clay/10 text-rost-clay flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-sm"
+              className="flex-1 h-14 rounded-2xl bg-rost-beige/30 dark:bg-rost-earth/40 hover:bg-rost-clay/10 text-rost-clay dark:text-rost-beige flex items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-sm"
               aria-label="Skip recipe"
             >
               <X className="w-7 h-7 stroke-[3px]" />

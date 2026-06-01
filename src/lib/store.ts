@@ -24,14 +24,28 @@ export const usePlatePalateStore = create<RostState>()(
       filters: DEFAULT_FILTERS,
       setUserId: (id: string) => set({ userId: id }),
       toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
-      setFilters: (newFilters: Partial<RecipeFilters>) => 
-        set((state) => ({ 
-          filters: { ...state.filters, ...newFilters } 
-        })),
-      resetFilters: () => set({ filters: DEFAULT_FILTERS }),
+      setFilters: (newFilters: Partial<RecipeFilters>) =>
+        set((state) => {
+          // Validation for numeric constraints
+          const validatedFilters = { ...newFilters };
+          if (typeof validatedFilters.maxTime === 'number') {
+            validatedFilters.maxTime = Math.max(5, Math.min(180, validatedFilters.maxTime));
+          }
+          return {
+            filters: { ...state.filters, ...validatedFilters }
+          };
+        }),
+      resetFilters: () => set({ 
+        filters: {
+          cuisine: [],
+          category: [],
+          diet: [],
+          maxTime: 60,
+        } 
+      }),
     }),
     {
-      name: 'rost-ui-storage',
+      name: 'rost-ui-storage-v2',
     }
   )
 );
