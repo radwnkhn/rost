@@ -77,8 +77,9 @@ export function HomePage() {
     refetch();
     toast.info("Discovery deck refreshed!");
   };
-  useHotkeys('right', handleLike, [handleLike]);
-  useHotkeys('left', handleSkip, [handleSkip]);
+  // Hotkeys are stable and depend on the presence of a recipe to trigger actions
+  useHotkeys('right', handleLike, { enabled: !!currentRecipe }, [handleLike]);
+  useHotkeys('left', handleSkip, { enabled: !!currentRecipe }, [handleSkip]);
   return (
     <AppLayout className="flex flex-col h-screen overflow-hidden bg-background">
       <Header />
