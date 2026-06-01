@@ -1,6 +1,6 @@
 # Cloudflare Workers + React Template
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/radwnkhn/rost)
 
 A production-ready full-stack template combining a modern React frontend with Cloudflare Workers backend, Durable Objects for persistent storage, and Hono for routing.
 
@@ -105,7 +105,7 @@ This runs a production build and deploys via Wrangler.
 
 For custom domain configuration, environment variables, or Durable Object migrations, edit `wrangler.jsonc` before deploying.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/radwnkhn/rost)
 
 ## Scripts
 
