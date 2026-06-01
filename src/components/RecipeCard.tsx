@@ -33,13 +33,13 @@ export function RecipeCard({ recipe, onLike, onSkip }: RecipeCardProps) {
       {/* Action Overlays */}
       <motion.div
         style={{ opacity: likeOpacity }}
-        className="absolute top-12 right-10 z-30 border-4 border-rost-terracotta px-6 py-2 rounded-2xl text-rost-terracotta font-black text-4xl rotate-12 bg-white/10 backdrop-blur-sm"
+        className="absolute top-12 right-10 z-30 border-4 border-rost-beige px-6 py-2 rounded-2xl text-rost-beige font-black text-4xl rotate-12 bg-rost-earth/20 backdrop-blur-md shadow-lg drop-shadow-md"
       >
         SAVOUR
       </motion.div>
       <motion.div
         style={{ opacity: skipOpacity }}
-        className="absolute top-12 left-10 z-30 border-4 border-rost-clay px-6 py-2 rounded-2xl text-rost-clay font-black text-4xl -rotate-12 bg-white/10 backdrop-blur-sm"
+        className="absolute top-12 left-10 z-30 border-4 border-rost-beige px-6 py-2 rounded-2xl text-rost-beige font-black text-4xl -rotate-12 bg-rost-earth/20 backdrop-blur-md shadow-lg drop-shadow-md"
       >
         PASS
       </motion.div>

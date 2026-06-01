@@ -3,7 +3,6 @@ import type { Env } from './core-utils';
 import { UserEntity, RecipeEntity, UserPreferenceEntity } from "./entities";
 import { ok, bad, notFound } from './core-utils';
 import { Recipe } from "@shared/types";
-// Properly extending Env to include optional API keys
 interface RostEnv extends Env {
   SPOONACULAR_API_KEY?: string;
 }
@@ -41,15 +40,19 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     const type = c.req.query('category');
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
     const swipedIds = new Set([...pref.likedRecipeIds, ...pref.dislikedRecipeIds]);
+    // Randomize results by using a random offset
+    const randomOffset = Math.floor(Math.random() * 500);
     const spoonData = await fetchFromSpoonacular(c.env, "complexSearch", {
-      number: "20",
+      number: "25",
+      offset: String(randomOffset),
+      sort: "random",
       addRecipeInformation: "true",
       fillIngredients: "true",
       cuisine: cuisine || "",
       type: type || "",
     }) as any;
     let recipes: Recipe[] = [];
-    if (spoonData?.results) {
+    if (spoonData?.results && spoonData.results.length > 0) {
       recipes = spoonData.results.map((r: any) => ({
         id: String(r.id),
         title: r.title,
@@ -63,14 +66,19 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
         difficulty: r.readyInMinutes < 20 ? 'easy' : r.readyInMinutes < 45 ? 'medium' : 'hard'
       }));
     } else {
-      const { items } = await RecipeEntity.list(c.env, null, 50);
+      // Fallback to seeded mock data if API fails or key is missing
+      const { items } = await RecipeEntity.list(c.env, null, 100);
       recipes = items;
     }
+    // Filter out already swiped recipes
     const filtered = recipes.filter(r => !swipedIds.has(r.id));
-    return ok(c, filtered);
+    // If we've filtered out too many, provide a shuffled slice to ensure some variety
+    const finalSelection = filtered.sort(() => Math.random() - 0.5);
+    return ok(c, finalSelection);
   });
   app.get('/api/recipes/:id', async (c) => {
     const id = c.req.param('id');
+    // Check if it's a Spoonacular ID (numeric) or a mock ID
     if (!isNaN(Number(id))) {
       const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
       if (r) {
@@ -98,8 +106,10 @@ export function userRoutes(app: Hono<{ Bindings: RostEnv }>) {
     const pref = await UserPreferenceEntity.getForUser(c.env, userId);
     const recipes = await Promise.all(
       pref.likedRecipeIds.map(async (id) => {
+        // Try local storage first
         const inst = new RecipeEntity(c.env, id);
         if (await inst.exists()) return await inst.getState();
+        // Try external API if it looks like an external ID
         if (!isNaN(Number(id))) {
           const r = await fetchFromSpoonacular(c.env, `${id}/information`) as any;
           if (r) return {

@@ -16,6 +16,7 @@ export function HomePage() {
   const queryClient = useQueryClient();
   const userId = usePlatePalateStore(s => s.userId);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [exitDirection, setExitDirection] = useState(0);
   const { data: recipes, isLoading, error } = useQuery({
     queryKey: ['recipes', 'discovery'],
     queryFn: () => api<Recipe[]>(`/api/recipes?userId=${userId}`),
@@ -36,6 +37,7 @@ export function HomePage() {
   const currentRecipe = recipes?.[currentIndex];
   const handleLike = useCallback(() => {
     if (currentRecipe) {
+      setExitDirection(1);
       swipeMutation.mutate({ id: currentRecipe.id, action: 'like' });
       toast.success(`Savouring ${currentRecipe.title}!`, {
         icon: <Sparkles className="w-4 h-4 text-rost-terracotta" />
@@ -45,12 +47,14 @@ export function HomePage() {
   }, [currentRecipe, swipeMutation]);
   const handleSkip = useCallback(() => {
     if (currentRecipe) {
+      setExitDirection(-1);
       swipeMutation.mutate({ id: currentRecipe.id, action: 'dislike' });
       setCurrentIndex(prev => prev + 1);
     }
   }, [currentRecipe, swipeMutation]);
   const handleReset = () => {
     setCurrentIndex(0);
+    setExitDirection(0);
     queryClient.invalidateQueries({ queryKey: ['recipes'] });
     toast.info("Discovery deck refreshed with Rost!");
   };
@@ -81,13 +85,18 @@ export function HomePage() {
             </div>
           ) : (
             <div className="relative w-full max-w-md aspect-[4/5] flex items-center justify-center">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence mode="popLayout" initial={false}>
                 {currentRecipe ? (
                   <motion.div
                     key={currentRecipe.id}
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    exit={{ x: 300, opacity: 0, rotate: 20 }}
+                    exit={{ 
+                      x: exitDirection * 500, 
+                      opacity: 0, 
+                      rotate: exitDirection * 45,
+                      transition: { duration: 0.4, ease: "easeIn" }
+                    }}
                     transition={{ type: "spring", damping: 25, stiffness: 350 }}
                     className="absolute inset-0"
                   >
